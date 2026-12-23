@@ -17,4 +17,7 @@ pub use text_input::{
     InputConfig, InputOptions, InputPresentation, InputWidth, input, input_with_config,
     input_with_options, input_with_presentation,
 };
-pub use theme::{kit, theme_kit};
+pub use theme::{
+    Density, EffectivePreferences, Spacing, ThemeEnvironment, ThemePreferences, kit, theme_kit,
+    themed_kit, view_theme_kit,
+};
