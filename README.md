@@ -28,3 +28,11 @@ Windows: append .exe to binary path. Native GUI needs a desktop/compositor; see 
 - docs/: product, architecture, roadmap, release/acceptance.
 
 See examples/README.md, benchmarks/README.md, CONTRIBUTING.md and docs/compatibility-policy.md. Source is GPL-3.0-or-later; Rune is an external MIT dependency (NOTICE). No public release or consumer migration yet.
+
+## Semantic theme profiles (G3.2)
+Existing `theme_kit(theme)` preserves the initial reference styling. Use `themed_kit(theme, preferences, environment)` for deterministic profiles or `view_theme_kit(theme, preferences, cx)` once at the application root to follow system accessibility preferences. See [G3.2 design](docs/g32-theme-gallery.md).
+
+The interactive Gallery supports density, text size, increased contrast, reduced motion and language switching. To run the additional CPU theme matrix after building the Gallery:
+```sh
+python scripts/run_theme_visual.py target/debug/rune-components-gallery
+```

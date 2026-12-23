@@ -76,3 +76,100 @@ pub fn theme_kit(theme: SemanticTheme) -> Result<Kit, ThemeError> {
 pub fn kit(spec: ThemeSpec) -> Kit {
     theme_kit(spec.into()).expect("reference theme must be valid")
 }
+
+pub use rune_component_contracts::{
+    Density, EffectivePreferences, Spacing, ThemeEnvironment, ThemePreferences,
+};
+
+/// Build a Kit from a validated product theme and explicit environment.
+/// Rune Kit owns text scaling, touch floors and color contrast algorithms.
+pub fn themed_kit(
+    theme: SemanticTheme,
+    preferences: ThemePreferences,
+    environment: ThemeEnvironment,
+) -> Result<Kit, ThemeError> {
+    let effective = preferences.resolve(environment);
+    let mut k = theme_kit(theme)?;
+    if effective.density != Density::Reference {
+        let (factor, padding) = match effective.density {
+            Density::Compact => (0.85, 0.8),
+            Density::Comfortable => (1.15, 1.2),
+            Density::Reference => unreachable!(),
+        };
+        let line = k.ty.ui.line_height;
+        let regular = (theme.base.button_height * factor).max(line + 10.);
+        let mut buttons = ButtonMetrics::kit(&k);
+        for (button, height) in [
+            (
+                &mut buttons.mini,
+                (regular - 12.).max(k.ty.small.line_height + 4.),
+            ),
+            (
+                &mut buttons.small,
+                (regular - 6.).max(k.ty.small.line_height + 6.),
+            ),
+            (&mut buttons.regular, regular),
+            (&mut buttons.large, regular + 4.),
+            (&mut buttons.extra_large, regular + 12.),
+        ] {
+            button.height = height;
+            button.padding_x *= padding;
+            button.radius = theme.base.control_radius.min(height / 2.);
+        }
+        k.metrics.button = Some(buttons);
+        let mut field = k.metrics.field.expect("theme_kit supplies field metrics");
+        field.height = (field.height * factor).max(line + 12.);
+        field.large_height = field.height + 4.;
+        field.padding_x = (field.padding_x * padding).max(6.);
+        k.metrics.field = Some(field);
+        let mut progress = k
+            .metrics
+            .progress
+            .expect("theme_kit supplies progress metrics");
+        progress.height *= factor;
+        k.metrics.progress = Some(progress);
+    }
+    if effective.increased_contrast {
+        k = k.increased_contrast().legible_text();
+        if let Some(shortfall) = k.text_short_of_floor().first() {
+            return Err(ThemeError::Contrast(shortfall.name));
+        }
+        let surfaces = k.text_surfaces();
+        // Progress and invalid inputs use the status palette directly, not TextRoles.
+        for status in [&mut k.c.success, &mut k.c.warning, &mut k.c.danger] {
+            status.fg = rune_kit_core::legible_on_all(status.fg, &surfaces, 7.);
+            status.icon = rune_kit_core::legible_on_all(status.icon, &surfaces, 4.5);
+            status.border = rune_kit_core::legible_on_all(status.border, &surfaces, 4.5);
+        }
+        k.c.border_focus = rune_kit_core::legible_on_all(k.c.border_focus, &surfaces, 4.5);
+        let mut field = k.metrics.field.expect("field metrics");
+        field.focus_width = field.focus_width.max(3.);
+        field.focus_offset = -field.focus_width;
+        k.metrics.field = Some(field);
+        let mut focus = k.metrics.focus_ring.expect("focus metrics");
+        focus.width = focus.width.max(3.);
+        k.metrics.focus_ring = Some(focus);
+    }
+    if effective.touch_controls {
+        k = k.with_touch_controls(true);
+    }
+    Ok(k.with_text_scale(effective.text_scale))
+}
+
+/// Root view helper: reads host preferences and applies Rune's window-wide motion policy.
+/// Call once at the root of a view. Never use a nested component to override host motion.
+pub fn view_theme_kit<S: 'static>(
+    theme: SemanticTheme,
+    preferences: ThemePreferences,
+    cx: &mut rune::Cx<S>,
+) -> Result<Kit, ThemeError> {
+    let environment = ThemeEnvironment {
+        text_scale: cx.system_text_scale(),
+        increased_contrast: cx.system_increased_contrast(),
+        reduced_motion: cx.system_reduced_motion(),
+        touch_controls: cx.touch_controls(),
+    };
+    let kit = themed_kit(theme, preferences, environment)?;
+    cx.reduced_motion(preferences.resolve(environment).reduced_motion);
+    Ok(kit)
+}

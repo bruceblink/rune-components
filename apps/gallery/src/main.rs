@@ -2,7 +2,8 @@ use rune::rune_a11y::Role;
 use rune::tok::TextStyle;
 use rune::{Color, Cx, El, Env, Ime, Runtime, TextEdit, col, el, text, text_input};
 use rune_component_contracts::{
-    ButtonState, EditMode, InputState, Intent, Locale, ProgressState, roam_theme, sift_theme,
+    ButtonState, Density, EditMode, InputState, Intent, Locale, ProgressState, ThemePreferences,
+    roam_theme, sift_theme,
 };
 use rune_kit_core::{Button, ButtonVariant, Progress, TextInput};
 #[derive(Clone, Copy, Debug)]
@@ -32,6 +33,8 @@ struct Fixture {
     toggled: Option<bool>,
     locale: Locale,
     perf: Option<NativeWorkload>,
+    preferences: ThemePreferences,
+    components_story: bool,
 }
 impl Fixture {
     fn new(
@@ -57,6 +60,8 @@ impl Fixture {
             toggled: None,
             locale: Locale::En,
             perf: None,
+            preferences: ThemePreferences::default(),
+            components_story: false,
         }
     }
 }
@@ -145,15 +150,22 @@ fn native_poll(s: &mut Fixture, now: f64, tx: &mut rune::Tx) -> bool {
     }
     true
 }
-fn view(s: &Fixture, _: &mut Cx<Fixture>) -> El {
-    let roam = matches!(s.consumer, Consumer::RoamSend);
-    let spec = if roam {
+fn theme_spec(s: &Fixture) -> rune_components::ThemeSpec {
+    if matches!(s.consumer, Consumer::RoamSend) {
         roam_theme(s.dark)
     } else {
         sift_theme(s.dark)
-    };
+    }
+}
+fn view(s: &Fixture, cx: &mut Cx<Fixture>) -> El {
+    let k = rune_components::view_theme_kit(theme_spec(s).into(), s.preferences, cx)
+        .expect("validated reference product theme");
+    component_view(s, &k)
+}
+fn component_view(s: &Fixture, k: &rune_kit_core::Kit) -> El {
+    let roam = matches!(s.consumer, Consumer::RoamSend);
+    let spec = theme_spec(s);
     let semantic = spec.semantics();
-    let k = rune_components::kit(spec);
     let (action, field, progress_label, description) = labels(s.locale, roam);
     let state = ButtonState {
         enabled: s.enabled,
@@ -223,7 +235,7 @@ fn view(s: &Fixture, _: &mut Cx<Fixture>) -> El {
                 })
                 .disabled(!state.accepts_activation())
                 .on_press(activate)
-                .build(&k)
+                .build(k)
                 .key("action"),
             TextInput::new(&s.edit)
                 .label(field)
@@ -232,13 +244,13 @@ fn view(s: &Fixture, _: &mut Cx<Fixture>) -> El {
                 .disabled(s.mode == EditMode::Disabled)
                 .read_only(s.mode == EditMode::ReadOnly)
                 .on_edit(edit)
-                .build(&k)
+                .build(k)
                 .key("field"),
             Progress::new(fraction)
                 .label(progress_label)
                 .value_text(value)
                 .show_value()
-                .build(&k)
+                .build(k)
                 .key("progress"),
         ),
         Variant::Wrapped => (
@@ -251,7 +263,7 @@ fn view(s: &Fixture, _: &mut Cx<Fixture>) -> El {
                     size: s.button_size,
                     help: None,
                 },
-                &k,
+                k,
                 activate,
             ),
             rune_components::input_with_config(
@@ -274,7 +286,7 @@ fn view(s: &Fixture, _: &mut Cx<Fixture>) -> El {
                     },
                     width: s.input_width,
                 },
-                &k,
+                k,
                 edit,
             ),
             rune_components::progress_with_locale(
@@ -282,7 +294,7 @@ fn view(s: &Fixture, _: &mut Cx<Fixture>) -> El {
                 progress_label,
                 s.progress,
                 s.locale,
-                &k,
+                k,
             )
             .unwrap(),
         ),
@@ -296,7 +308,7 @@ fn view(s: &Fixture, _: &mut Cx<Fixture>) -> El {
         group.w(280.)
     };
     group
-        .gap(12.)
+        .gap(s.preferences.density.spacing().normal)
         .fill(color(spec.canvas))
         .child(b)
         .child(i)
@@ -470,32 +482,70 @@ fn init() -> Fixture {
             eprintln!("GALLERY_PERF_HZ must be 10 or 60");
         }
     }
+    s.components_story = std::env::var("GALLERY_STORY").as_deref() == Ok("components");
+    s.preferences = ThemePreferences {
+        density: match std::env::var("GALLERY_DENSITY").as_deref() {
+            Ok("compact") => Density::Compact,
+            Ok("comfortable") => Density::Comfortable,
+            _ => Density::Reference,
+        },
+        larger_text: std::env::var("GALLERY_LARGER_TEXT").as_deref() == Ok("1"),
+        increased_contrast: std::env::var("GALLERY_HIGH_CONTRAST").as_deref() == Ok("1"),
+        reduced_motion: std::env::var("GALLERY_REDUCED_MOTION").as_deref() == Ok("1"),
+    };
     s
 }
+// Gallery chrome is localized independently of the library's progress catalog.
+fn local(locale: Locale, values: [&'static str; 4]) -> &'static str {
+    values[match locale {
+        Locale::En => 0,
+        Locale::ZhHans => 1,
+        Locale::ZhHant => 2,
+        Locale::Ja => 3,
+    }]
+}
 fn gallery_view(s: &Fixture, cx: &mut Cx<Fixture>) -> El {
-    let k = rune_components::kit(if matches!(s.consumer, Consumer::Siftivra) {
-        sift_theme(s.dark)
-    } else {
-        roam_theme(s.dark)
-    });
-    if s.perf.is_some() || std::env::var("GALLERY_STORY").as_deref() == Ok("components") {
+    let k = rune_components::view_theme_kit(theme_spec(s).into(), s.preferences, cx)
+        .expect("validated reference product theme");
+    if s.perf.is_some() || s.components_story {
         return col()
             .gap(16.)
             .padding(16.)
             .fill(k.c.page)
             .child(text(format!("{:?} / {:?}", s.consumer, s.intent)).color(k.c.text_base))
-            .child(view(s, cx))
+            .child(component_view(s, &k))
             .lang(s.locale.tag());
     }
-    let control =
-        |label: &str, action: fn(&mut Fixture)| Button::new(label).on_press(action).build(&k);
+    let l = |values| local(s.locale, values);
+    let control = |key: &str, label: &str, action: fn(&mut Fixture)| {
+        Button::new(label).on_press(action).build(&k).key(key)
+    };
+    let toggle = |key: &str, label: &str, on: bool, action: fn(&mut Fixture)| {
+        let status = if on {
+            l(["On", "开", "開", "オン"])
+        } else {
+            l(["Off", "关", "關", "オフ"])
+        };
+        Button::new(format!("{label}: {status}"))
+            .pressed(on)
+            .on_press(action)
+            .build(&k)
+            .key(key)
+    };
+    let spacing = s.preferences.density.spacing();
+    let density = match s.preferences.density {
+        Density::Reference => l(["Reference", "参考", "參考", "標準"]),
+        Density::Compact => l(["Compact", "紧凑", "緊湊", "コンパクト"]),
+        Density::Comfortable => l(["Comfortable", "宽松", "寬鬆", "ゆったり"]),
+    };
     col()
         .h_full()
         .w_full()
         .scroll(rune::ScrollSpec::default())
-        .gap(10.)
-        .padding(12.)
+        .gap(spacing.normal)
+        .padding(spacing.normal)
         .fill(k.c.page)
+        .lang(s.locale.tag())
         .child(
             text(format!(
                 "Rune Components / {:?} / {:?}",
@@ -503,78 +553,222 @@ fn gallery_view(s: &Fixture, cx: &mut Cx<Fixture>) -> El {
             ))
             .color(k.c.text_base),
         )
-        .child(control("Switch product", |s| {
-            s.consumer = match s.consumer {
-                Consumer::Siftivra => Consumer::RoamSend,
-                Consumer::RoamSend => Consumer::Siftivra,
-            }
-        }))
-        .child(control("Switch implementation", |s| {
-            s.variant = match s.variant {
-                Variant::Raw => Variant::Kit,
-                Variant::Kit => Variant::Wrapped,
-                Variant::Wrapped => Variant::Raw,
-            }
-        }))
-        .child(control("Switch light/dark", |s| s.dark = !s.dark))
-        .child(control("Cycle input mode", |s| {
-            s.mode = match s.mode {
-                EditMode::Editable => EditMode::ReadOnly,
-                EditMode::ReadOnly => EditMode::Disabled,
-                EditMode::Disabled => EditMode::Editable,
-            }
-        }))
-        .child(control("Cycle progress", |s| {
-            s.progress = match s.progress {
-                ProgressState::Unknown => ProgressState::Measured {
-                    done: 50,
-                    total: 100,
-                },
-                ProgressState::Measured { done: 50, .. } => ProgressState::Measured {
-                    done: 100,
-                    total: 100,
-                },
-                ProgressState::Measured { .. } => ProgressState::Verified,
-                ProgressState::Verified => ProgressState::Unknown,
-            }
-        }))
-        .child(control("Reset action", |s| {
-            s.busy = false;
-            s.presses = 0;
-        }))
-        .child(control("Toggle enabled", |s| s.enabled = !s.enabled))
-        .child(control("Cycle button intent (wrapped)", |s| {
-            s.intent = match s.intent {
-                Intent::Primary => Intent::Secondary,
-                Intent::Secondary => Intent::Destructive,
-                Intent::Destructive => Intent::Primary,
-            }
-        }))
-        .child(control("Cycle button size (wrapped)", |s| {
-            use rune_components::ControlSize::*;
-            s.button_size = match s.button_size {
-                Mini => Small,
-                Small => Regular,
-                Regular => Large,
-                Large => ExtraLarge,
-                _ => Mini,
-            }
-        }))
-        .child(control("Cycle toggle state (wrapped)", |s| {
-            s.toggled = match s.toggled {
-                None => Some(false),
-                Some(false) => Some(true),
-                Some(true) => None,
-            }
-        }))
-        .child(control("Toggle input width (wrapped)", |s| {
-            use rune_components::InputWidth::*;
-            s.input_width = match s.input_width {
-                KitDefault => Fill,
-                Fill => KitDefault,
-            }
-        }))
-        .child(view(s, cx))
+        .child(component_view(s, &k))
+        .child(
+            text(l([
+                "Theme and accessibility",
+                "主题与无障碍",
+                "主題與無障礙",
+                "テーマとアクセシビリティ",
+            ]))
+            .color(k.c.text_base),
+        )
+        .child(control(
+            "theme-density",
+            &format!("{}: {density}", l(["Density", "密度", "密度", "密度"])),
+            |s| {
+                s.preferences.density = match s.preferences.density {
+                    Density::Reference => Density::Compact,
+                    Density::Compact => Density::Comfortable,
+                    Density::Comfortable => Density::Reference,
+                }
+            },
+        ))
+        .child(toggle(
+            "theme-text",
+            l([
+                "Larger text (125%+)",
+                "放大文字（至少 125%）",
+                "放大文字（至少 125%）",
+                "文字拡大（125%以上）",
+            ]),
+            s.preferences.larger_text,
+            |s| s.preferences.larger_text = !s.preferences.larger_text,
+        ))
+        .child(toggle(
+            "theme-contrast",
+            l([
+                "Increase contrast",
+                "增强对比度",
+                "增強對比度",
+                "コントラストを上げる",
+            ]),
+            s.preferences.increased_contrast,
+            |s| s.preferences.increased_contrast = !s.preferences.increased_contrast,
+        ))
+        .child(toggle(
+            "theme-motion",
+            l([
+                "Reduce motion",
+                "减少动态效果",
+                "減少動態效果",
+                "視差効果を減らす",
+            ]),
+            s.preferences.reduced_motion,
+            |s| s.preferences.reduced_motion = !s.preferences.reduced_motion,
+        ))
+        .child(control(
+            "theme-language",
+            &format!(
+                "{}: {}",
+                l(["Language", "语言", "語言", "言語"]),
+                s.locale.tag()
+            ),
+            |s| {
+                s.locale = match s.locale {
+                    Locale::En => Locale::ZhHans,
+                    Locale::ZhHans => Locale::ZhHant,
+                    Locale::ZhHant => Locale::Ja,
+                    Locale::Ja => Locale::En,
+                }
+            },
+        ))
+        .child(control(
+            "theme-scheme",
+            l([
+                "Switch light/dark",
+                "切换亮暗主题",
+                "切換亮暗主題",
+                "明暗テーマ切替",
+            ]),
+            |s| s.dark = !s.dark,
+        ))
+        .child(control(
+            "product",
+            l(["Switch product", "切换产品", "切換產品", "製品切替"]),
+            |s| {
+                s.consumer = match s.consumer {
+                    Consumer::Siftivra => Consumer::RoamSend,
+                    Consumer::RoamSend => Consumer::Siftivra,
+                }
+            },
+        ))
+        .child(control(
+            "implementation",
+            l(["Switch implementation", "切换实现", "切換實作", "実装切替"]),
+            |s| {
+                s.variant = match s.variant {
+                    Variant::Raw => Variant::Kit,
+                    Variant::Kit => Variant::Wrapped,
+                    Variant::Wrapped => Variant::Raw,
+                }
+            },
+        ))
+        .child(control(
+            "input-mode",
+            l([
+                "Cycle input mode",
+                "切换输入模式",
+                "切換輸入模式",
+                "入力モード切替",
+            ]),
+            |s| {
+                s.mode = match s.mode {
+                    EditMode::Editable => EditMode::ReadOnly,
+                    EditMode::ReadOnly => EditMode::Disabled,
+                    EditMode::Disabled => EditMode::Editable,
+                }
+            },
+        ))
+        .child(control(
+            "progress-state",
+            l(["Cycle progress", "切换进度状态", "切換進度狀態", "進捗切替"]),
+            |s| {
+                s.progress = match s.progress {
+                    ProgressState::Unknown => ProgressState::Measured {
+                        done: 50,
+                        total: 100,
+                    },
+                    ProgressState::Measured { done: 50, .. } => ProgressState::Measured {
+                        done: 100,
+                        total: 100,
+                    },
+                    ProgressState::Measured { .. } => ProgressState::Verified,
+                    ProgressState::Verified => ProgressState::Unknown,
+                }
+            },
+        ))
+        .child(control(
+            "reset-action",
+            l(["Reset action", "重置操作", "重設操作", "操作リセット"]),
+            |s| {
+                s.busy = false;
+                s.presses = 0;
+            },
+        ))
+        .child(toggle(
+            "enable-action",
+            l(["Enable action", "启用操作", "啟用操作", "操作を有効にする"]),
+            s.enabled,
+            |s| s.enabled = !s.enabled,
+        ))
+        .child(control(
+            "intent",
+            l([
+                "Cycle button intent (wrapped)",
+                "切换按钮语义（封装）",
+                "切換按鈕語義（封裝）",
+                "ボタン用途切替（ラッパー）",
+            ]),
+            |s| {
+                s.intent = match s.intent {
+                    Intent::Primary => Intent::Secondary,
+                    Intent::Secondary => Intent::Destructive,
+                    Intent::Destructive => Intent::Primary,
+                };
+            },
+        ))
+        .child(control(
+            "size",
+            l([
+                "Cycle button size (wrapped)",
+                "切换按钮尺寸（封装）",
+                "切換按鈕尺寸（封裝）",
+                "ボタンサイズ切替（ラッパー）",
+            ]),
+            |s| {
+                use rune_components::ControlSize::*;
+                s.button_size = match s.button_size {
+                    Mini => Small,
+                    Small => Regular,
+                    Regular => Large,
+                    Large => ExtraLarge,
+                    _ => Mini,
+                };
+            },
+        ))
+        .child(control(
+            "toggle",
+            l([
+                "Cycle toggle state (wrapped)",
+                "切换开关状态（封装）",
+                "切換開關狀態（封裝）",
+                "トグル状態切替（ラッパー）",
+            ]),
+            |s| {
+                s.toggled = match s.toggled {
+                    None => Some(false),
+                    Some(false) => Some(true),
+                    Some(true) => None,
+                };
+            },
+        ))
+        .child(control(
+            "width",
+            l([
+                "Toggle input width (wrapped)",
+                "切换输入宽度（封装）",
+                "切換輸入寬度（封裝）",
+                "入力幅切替（ラッパー）",
+            ]),
+            |s| {
+                use rune_components::InputWidth::*;
+                s.input_width = match s.input_width {
+                    KitDefault => Fill,
+                    Fill => KitDefault,
+                };
+            },
+        ))
 }
 fn benchmark() {
     use std::time::Instant;
@@ -1006,4 +1200,119 @@ fn scoped_api_layout_and_state_remain_compatible() {
     rt.pointer_up(x, y);
     rt.frame(0.112);
     assert_eq!(rt.state.presses, 1);
+}
+
+#[test]
+fn theme_changes_preserve_edit_focus_and_progress() {
+    for consumer in [Consumer::RoamSend, Consumer::Siftivra] {
+        let mut s = Fixture::new(
+            consumer,
+            Variant::Wrapped,
+            false,
+            EditMode::Editable,
+            ProgressState::measured(100, 100).unwrap(),
+        );
+        s.input_width = rune_components::InputWidth::Fill;
+        let mut rt = Runtime::new(s, view, (390., 360.), Env::new(false, 1.));
+        rt.frame(0.);
+        rt.update(|_, tx| tx.focus("field", true));
+        rt.frame(0.016);
+        rt.ime(Ime::Commit("日本語 العربية".into()));
+        rt.frame(0.032);
+        rt.set_system_reduced_motion(true);
+        rt.set_system_increased_contrast(true);
+        rt.set_system_text_scale(1.5);
+        rt.update(|s, _| {
+            s.preferences.density = Density::Comfortable;
+            s.locale = Locale::Ja;
+            s.dark = true;
+        });
+        rt.frame(0.048);
+        assert!(rt.reduced_motion());
+        assert_eq!(rt.state.edit.text, "日本語 العربية");
+        let tree = rt.accessibility_tree();
+        let focused = tree.nodes.iter().find(|(id, _)| *id == tree.focus).unwrap();
+        assert_eq!(focused.1.role(), Role::TextInput);
+        let p = tree
+            .nodes
+            .iter()
+            .find(|(_, n)| n.role() == Role::ProgressIndicator)
+            .unwrap();
+        assert_eq!(p.1.value(), Some("検証待ち"));
+        assert_eq!(p.1.numeric_value(), Some(1.));
+        rt.set_system_reduced_motion(false);
+        rt.update(|s, _| s.preferences.reduced_motion = true);
+        rt.frame(0.064);
+        assert!(rt.reduced_motion());
+        rt.update(|s, _| s.preferences.reduced_motion = false);
+        rt.frame(0.080);
+        assert!(!rt.reduced_motion());
+    }
+}
+
+#[test]
+fn gallery_controls_are_interactive_and_localized() {
+    let s = Fixture::new(
+        Consumer::Siftivra,
+        Variant::Wrapped,
+        false,
+        EditMode::Editable,
+        ProgressState::Unknown,
+    );
+    let mut rt = Runtime::new(s, gallery_view, (420., 900.), Env::new(false, 1.));
+    rt.frame(0.);
+    for key in [
+        "theme-density",
+        "theme-text",
+        "theme-contrast",
+        "theme-motion",
+        "theme-language",
+    ] {
+        for _ in 0..30 {
+            rt.frame(0.016);
+        }
+        let (x, y) = rt.find(key).unwrap();
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        rt.frame(0.016);
+    }
+    assert_eq!(rt.state.preferences.density, Density::Compact);
+    assert!(
+        rt.state.preferences.larger_text
+            && rt.state.preferences.increased_contrast
+            && rt.state.preferences.reduced_motion
+    );
+    assert_eq!(rt.state.locale, Locale::ZhHans);
+    let tree = rt.accessibility_tree();
+    assert!(
+        tree.nodes
+            .iter()
+            .any(|(_, n)| n.label() == Some("减少动态效果: 开"))
+    );
+    assert!(rt.reduced_motion());
+}
+
+#[test]
+fn coarse_touch_floor_is_applied_to_actual_controls() {
+    let mut s = Fixture::new(
+        Consumer::Siftivra,
+        Variant::Wrapped,
+        false,
+        EditMode::Editable,
+        ProgressState::Unknown,
+    );
+    s.button_size = rune_components::ControlSize::Mini;
+    s.preferences.density = Density::Compact;
+    let mut rt = Runtime::new(s, view, (390., 360.), Env::new(false, 1.));
+    rt.set_touch_controls(true);
+    rt.frame(0.);
+    for key in ["action", "field"] {
+        let rect = rt
+            .elements()
+            .into_iter()
+            .find(|e| e.key.as_deref() == Some(key))
+            .unwrap()
+            .rect;
+        assert!(rect[2] >= 44. && rect[3] >= 44., "{key}: {rect:?}");
+    }
 }
