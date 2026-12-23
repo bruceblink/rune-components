@@ -2,6 +2,8 @@ use crate::runtime::NativeWorkload;
 use rune::TextEdit;
 use rune_component_contracts::{EditMode, Intent, Locale, ProgressState, ThemePreferences};
 
+pub(super) const INPUT_SAMPLE_TEXT: &str = "synthetic sample (not a ticket)";
+
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Variant {
     Raw,

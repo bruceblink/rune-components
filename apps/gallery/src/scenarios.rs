@@ -5,7 +5,7 @@ use rune_component_contracts::{
 };
 
 use crate::component_view::view;
-use crate::model::{Consumer, Fixture, Variant};
+use crate::model::{Consumer, Fixture, INPUT_SAMPLE_TEXT, Variant};
 use crate::runtime::NativeWorkload;
 
 fn probe(c: Consumer, v: Variant, dark: bool, mode: EditMode, progress: ProgressState, width: f32) {
@@ -140,6 +140,9 @@ pub(super) fn init() -> Fixture {
         _ => progress,
     };
     let mut s = Fixture::new(consumer, Variant::Wrapped, dark, mode, progress);
+    if std::env::var("GALLERY_INPUT_SAMPLE").as_deref() == Ok("1") {
+        s.edit = rune::TextEdit::new(INPUT_SAMPLE_TEXT);
+    }
     s.busy = std::env::var("GALLERY_BUSY").as_deref() == Ok("1");
     s.enabled = std::env::var("GALLERY_DISABLED").as_deref() != Ok("1");
     s.intent = match std::env::var("GALLERY_INTENT").as_deref() {

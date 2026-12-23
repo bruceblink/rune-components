@@ -113,6 +113,28 @@ RoamSend 简体中文深色场景中，`GALLERY_PROGRESS=full` 的 AX Value 为�
 
 ReadOnly 验证在 RoamSend 简体中文深色场景设置 `GALLERY_INPUT=readonly`。点击 text field 使其获焦，再分别尝试辅助技术 `setValue` 和键盘输入。两种操作后 AX Value 都没有变化，截图仍显示占位符。Rune AX 树仍把字段标为 `settable`，所以此结果只说明两种输入在这次运行中未写入文字，不能证明 AX 角色或操作状态表达完整。此检查没有验证 VoiceOver 播报或 IME 组合输入。
 
+Gallery 二进制 `620f2545654aa1a2e27ce6bde84f3f994bf0735923cc1fa0ac8362dfa0648ac1` 的 macOS 原生 CUA 复核使用 Apple SCIM 简体拼音（ITABC）。`nihao` 预编辑时 AX value 保持原值。Escape 取消组合，Space 提交“你好”。检查还覆盖非空预编辑取消和混合文字粘贴。ReadOnly 下 AX 设置、键盘输入和粘贴没有改变 value。Disabled 字段在点击与 Tab 后都没有获得焦点。CUA 仍报告 ReadOnly 和 Disabled 的 AX value 为可设置，但设置尝试没有修改内容。以下日志 SHA-256 分别对应三次窗口运行。
+
+| 状态 | 原生窗口日志 SHA-256 |
+| --- | --- |
+| Editable | `ff38218936b1fc0e13b733bd8946a43195dce500cf99c908857ee255b73a9361` |
+| ReadOnly | `68b95b2bcdeacce827ff4b335228c21d0ae07e401513924b059957bde4cb4` |
+| Disabled | `e27e7ba990e143dd98202825aef6aedc2b9aa9af8a5f07380f1f2cc5fae959e0` |
+
+这项证据绑定在 Gallery `620f254`。它没有证明较新预填样本的实窗结果，也没有解决 AX setter 可用性显示问题。
+
+### 预填文本 TextInput 复核（2026-12-24）
+
+Gallery 增加只用于手工复核的 `GALLERY_INPUT_SAMPLE=1`。它在组件场景填入 `synthetic sample (not a ticket)`。默认状态和本地化参考矩阵保持不变。
+
+Rust/Cargo `1.99.1` 构建的 Metal 与 Accessibility Gallery 二进制 SHA-256 为 `347f1658813a0a8814f6eec3a37a7bbe4cd0a8c49adc30e9854483aaebbea71a`。带 `RUNE_GPU_LOG=1` 的原生入口限定运行约 6 秒，日志确认使用 Metal 后端。日志 SHA-256 为 `ccd424a9c2dd4674b2f9e006a78c34a9b5a3921880a3bd5cccb2f0a629a83f68`。该次未在窗口内进行输入。
+
+本地无头 ReadOnly 场景显示预填文本和 read-only 状态，并且无 `set-value` 操作。PNG SHA-256 为 `8adc1cd506f34b846d9a26ad966e4b5cb6a85516f345d7342d6003d3527f4cac`，辅助树 SHA-256 为 `dc1fab5ab10ea8f633efc00875ac8a2a2cc56728b3d9f6aa6bb5ae579e14d6c0`。CUA 多次无法发现或启动这一新构建的交互窗口，因此该提交的真实窗口输入、剪贴板和 AX setter 结果保持 `NOT_RUN`。此前 `620f254` Gallery 二进制的真实 SCIM 拼音复核仍是独立证据，不替代新构建验收。
+
+原有本地化视觉矩阵清除 `GALLERY_INPUT_SAMPLE` 后运行。它与 `49ed234` 默认基线的 `80/80` PNG 和 `80/80` 辅助树保持一致。
+
+RoamSend R0 的另一个独立原生 CUA 复核绑定 RoamSend `main` `667fbe84301e1239c4bc29153f7a94f00e95d52f` 和二进制 SHA-256 `d3565edb7fe6f7a31c3d5c4729abafc8193e8290488ef2d8bf5bcacbeb4aeded`。它检查了 ABC 英文输入、Apple SCIM 简体拼音输入、只读和禁用行为、原有 switch，以及状态 Notice。窗口日志 SHA-256 为 `d160c2a35f45eca883cf92c8c2b4755812fcecd266101b303b8826afc30f76e5`。[RoamSend R0 验收记录](https://github.com/bruceblink/roamsend/blob/667fbe84301e1239c4bc29153f7a94f00e95d52f/experiments/rune-r0/README.md)
+
 ### Apple M5 Pro 单机帧时间基线
 
 该次采集固定于 Rune Components `dc41f5b6b400927959be0ad8d3ba3c7523a5b1b8`、Rune `080b6271e3f0d3e15b2d7c0a718265217a6a8084`、Rust `1.99.1` 与 `Cargo.lock` SHA-256 `f66ccb3354a4e9d696d3b970290ae50c3c0d173ddb27d73ed939964ff577719f`。Gallery 构建命令为 `cargo +1.99.1 build --locked -p rune-components-gallery --features visual,native-perf,rune/metal-backend`。二进制 SHA-256 为 `a129a2199f265b2ca7550574a3c564960713a50be75de152720b59a74f1ce5c0`。七次运行的后台日志都报告 `Rune's Metal backend on Apple M5 Pro`。10 Hz receipt SHA-256 为 `b123105d9a6ee60bbc3475b116b35d1c9c613744dc462ca7725f1ee1ed1327ab`。三次 60 Hz 初始测量的 receipt SHA-256 为 `b28406932e19e2fde71ba6f81280d519d56b5d39ce3145d510728ba6c523e16e`。10 Hz 与初始 60 Hz 的逐次帧数、阶段数据、帧文件和运行日志汇总 SHA-256 为 `725afe658ea75551534aa51f02c5b7a6343d4c345e803164b0ab4ba97bd22fd0`。

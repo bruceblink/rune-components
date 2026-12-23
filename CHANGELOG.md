@@ -13,3 +13,4 @@
 - Refresh the real Siftivra source probe; record product theme outline gaps and guard against stale RoamSend verification in the consumer projection. No production product changes.
 - G4.1: add typed persistent Notice feedback (five tones, explicit static/polite/assertive policy) over Rune Kit Core Callout; add localized Gallery stories and paired local source probes.
 - 文档：统一组件责任、来源快照、验收证据和 G4.2–G5 开发顺序，并补充原生平台复核步骤。
+- Add opt-in `GALLERY_INPUT_SAMPLE=1` for synthetic TextInput mode checks in the Gallery. Existing localized reference visuals clear this option.

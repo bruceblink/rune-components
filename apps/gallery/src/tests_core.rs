@@ -1,6 +1,6 @@
 use crate::component_view::view;
 use crate::gallery_view::gallery_view;
-use crate::model::{Consumer, Fixture, Variant, activate, edit};
+use crate::model::{Consumer, Fixture, INPUT_SAMPLE_TEXT, Variant, activate, edit};
 use crate::scenarios::suite;
 use rune::rune_a11y::Role;
 use rune::{Cx, El, Env, Ime, Runtime, col};
@@ -73,6 +73,78 @@ fn keyboard_activation_and_readonly_focus() {
             rt.state.presses,
             focused.1.role()
         );
+    }
+}
+
+#[test]
+fn wrapped_input_modes_keep_seeded_text_and_accessibility_actions() {
+    use rune::rune_a11y::Action;
+
+    for mode in [EditMode::Editable, EditMode::ReadOnly, EditMode::Disabled] {
+        let mut state = Fixture::new(
+            Consumer::RoamSend,
+            Variant::Wrapped,
+            true,
+            mode,
+            ProgressState::Unknown,
+        );
+        state.edit = rune::TextEdit::new(INPUT_SAMPLE_TEXT);
+        let mut rt = Runtime::new(state, view, (390., 240.), Env::new(true, 1.));
+        rt.frame(0.);
+
+        {
+            let tree = rt.accessibility_tree();
+            let input = &tree
+                .nodes
+                .iter()
+                .find(|(_, node)| node.role() == Role::TextInput)
+                .expect("wrapped input has an accessibility node")
+                .1;
+            let supports = |action| input.supports_action(action);
+
+            assert_eq!(input.value(), Some(INPUT_SAMPLE_TEXT));
+            assert_eq!(input.is_disabled(), mode == EditMode::Disabled);
+            assert_eq!(input.is_read_only(), mode != EditMode::Editable);
+            assert_eq!(supports(Action::Focus), mode != EditMode::Disabled);
+            assert_eq!(supports(Action::SetValue), mode == EditMode::Editable);
+            assert_eq!(
+                supports(Action::ReplaceSelectedText),
+                mode == EditMode::Editable
+            );
+            assert_eq!(
+                supports(Action::SetTextSelection),
+                mode != EditMode::Disabled
+            );
+        }
+
+        if mode == EditMode::ReadOnly {
+            rt.update(|_, tx| tx.focus("field", true));
+            rt.frame(0.016);
+            rt.key(rune::KeyEvent {
+                key: rune::Key::Command('a'),
+                mods: rune::Mods::CMD,
+            });
+            rt.frame(0.032);
+            rt.key(rune::KeyEvent {
+                key: rune::Key::Command('c'),
+                mods: rune::Mods::CMD,
+            });
+            rt.frame(0.048);
+            assert_eq!(
+                rt.take_copy_request()
+                    .expect("read-only text selection can be copied")
+                    .content()
+                    .text(),
+                INPUT_SAMPLE_TEXT
+            );
+            rt.ime(Ime::Preedit("replacement".into(), None, Vec::new()));
+            rt.frame(0.064);
+            rt.ime(Ime::Commit("replacement".into()));
+            rt.frame(0.080);
+            assert_eq!(rt.state.edit.text, INPUT_SAMPLE_TEXT);
+        }
+
+        println!("wrapped_input_mode={mode:?} access_actions_checked");
     }
 }
 
