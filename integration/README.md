@@ -12,3 +12,6 @@ cargo test --locked --manifest-path integration/candidate-roamsend/Cargo.toml --
 ```
 
 The candidate policy is not a release policy. Candidate locks must not be submitted as actual product lockfiles; update both together after a new candidate is approved and regenerate both locks. See [G3.3 results](../docs/g33-paired-consumers.md).
+
+## G4.1 local notice probes
+Run both original development manifests using local component crates. The added integration test files are not part of the immutable G3.3 candidate manifests. They validate actual consumer source semantics, not product integration or UI approval.

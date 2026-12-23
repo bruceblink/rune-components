@@ -1,6 +1,7 @@
 //! Public UI facade. Host owns state and authorization; Rune owns editing and focus.
 //! The module paths and the original root-level API are both supported.
 pub mod button;
+pub mod notice;
 pub mod progress;
 pub mod text_input;
 pub mod theme;
@@ -8,10 +9,12 @@ pub mod theme;
 pub use button::{
     ButtonPresentation, ControlSize, button, button_with_intent, button_with_presentation,
 };
+pub use notice::{notice, notice_with_locale};
 pub use progress::{progress, progress_with_locale};
 pub use rune_component_contracts::{
-    ButtonState, EditMode, InputState, Intent, Locale, ProgressError, ProgressMessage,
-    ProgressState, SemanticPalette, SemanticTheme, ThemeError, ThemeSpec,
+    ButtonState, EditMode, InputState, Intent, Locale, NoticeAnnouncement, NoticeError,
+    NoticeState, NoticeTone, ProgressError, ProgressMessage, ProgressState, SemanticPalette,
+    SemanticTheme, ThemeError, ThemeSpec,
 };
 pub use text_input::{
     InputConfig, InputOptions, InputPresentation, InputWidth, input, input_with_config,
