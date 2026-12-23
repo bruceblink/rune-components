@@ -33,7 +33,7 @@ G3.3 与 G4.1 结果适用于当时固定的 Siftivra `efebfc344ae18397d2c218ee1
 
 托管 CI 提供构建、无头测试和 CPU 视觉证据，不覆盖真实 IME、屏幕阅读器或设备性能。`940a14d` 的[独立 push 运行](https://github.com/bruceblink/rune-components/actions/runs/51357198738)因 macOS ARM64 runner 未能分配而失败。`ed8817c` 的[push 运行](https://github.com/bruceblink/rune-components/actions/runs/51360653388)最后记录于 2026-12-23 14:59 UTC，当时 Ubuntu 和 Windows 已成功，macOS 正在排队。该记录描述当时观察到的任务状态，不作为当前计划完成证据。G4.1 验收依据见[验收记录](g41-status-notice.md)。
 
-本轮组件工作区以 Rust `1.99.1` 在 Apple Silicon macOS 复验。`cargo fmt --all -- --check`、严格 Clippy、workspace build、workspace test 和 Python 脚本单测均通过。Rust 单测为 `34/34`，Python 单测为 `12/12`。Gallery CPU 视觉复验覆盖本地化 `32` 场景、主题 `32` 场景和 Notice `16` 场景，共 `80/80`。组件源码与 Gallery 没有变化。本地设备、IME、屏幕阅读器和原生窗口验收仍按[原生平台手册](native-platform.md)单独记录。
+本轮组件工作区以 Rust `1.99.1` 在 Apple Silicon macOS 复验。`cargo fmt --all -- --check`、严格 Clippy、workspace build、workspace test 和 Python 脚本单测均通过。Rust 单测为 `34/34`，Python 单测为 `12/12`。Gallery CPU 视觉复验覆盖本地化 `32` 场景、主题 `32` 场景和 Notice `16` 场景，共 `80/80`。组件源码与 Gallery 没有变化。`dc41f5b6` 现已记录一组 macOS ARM64 Rune Metal 后端下的 10 Hz 和 60 Hz 主机侧帧时间基线，以及同一组件基线下的 NSAccessibility 树检查。性能记录保留了一次未解释的长帧间隔。GPU 计时、输入到显示延迟、VoiceOver、IME、Windows、Linux 和 G5 验收仍见[原生平台手册](native-platform.md)。
 
 ## G4.2 复核结论
 
