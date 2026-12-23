@@ -1,3 +1,5 @@
+mod native_window;
+
 use rune::rune_a11y::Role;
 use rune::tok::TextStyle;
 use rune::{Color, Cx, El, Env, Ime, Runtime, TextEdit, col, el, text, text_input};
@@ -913,17 +915,12 @@ fn benchmark() {
 }
 fn main() {
     match std::env::args().nth(1).as_deref() {
-        Some("--native") => {
-            let mut spec =
-                rune::AppSpec::new("Rune Components Gallery", (420., 650.), init, gallery_view);
-            spec.min_size = Some((320., 300.));
-            spec.poll = Some(native_poll);
-            rune::App::new(spec).args(std::env::args().skip(2)).run()
-        }
+        Some("--native") => native_window::app(std::env::args().skip(2)).run(),
         Some("--bench") => benchmark(),
         _ => suite(),
     }
 }
+
 #[test]
 fn three_way_gallery() {
     suite();

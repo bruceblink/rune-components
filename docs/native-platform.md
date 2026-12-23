@@ -83,4 +83,6 @@ Rune 阶段记录 CPU 侧构建、布局、绘制和提交等信息。它不表�
 
 ## 当前状态
 
-G4.1 组件工程验收已通过 PR #4 的三平台托管 CI。Rune Components 自身的原生窗口、真实 IME、屏幕阅读器和真实设备性能仍未验收。Siftivra 的主题切换布局有独立的 macOS 应用窗口验收记录，但该记录仅适用于 Siftivra 产品。后续继续按本手册验证 Rune Components 原生窗口、输入法、辅助技术和设备性能。[Siftivra 界面验收记录](https://github.com/bruceblink/Siftivra/blob/3a6e84c75670525e16d9d6bfe07bec06c2b6179e/docs/ui/53-sidebar-theme-and-reader-layout.md)
+G4.1 组件工程验收已通过 PR #4 的三平台托管 CI。Rune Components Gallery 已完成一次 macOS 原生标题栏回归。其他窗口场景、真实 IME、屏幕阅读器、GPU 和真实设备性能仍未验收。Siftivra 的主题切换布局另有独立的 macOS 应用窗口验收记录，该记录适用于 Siftivra 产品。[Siftivra 界面验收记录](https://github.com/bruceblink/Siftivra/blob/3a6e84c75670525e16d9d6bfe07bec06c2b6179e/docs/ui/53-sidebar-theme-and-reader-layout.md)
+
+使用 macOS 27.2.1 ARM64，在 SHA-256 为 `1e9f3cf30c80edb1adf0b2216e427476536ccaec5eef6206c6b0519aff3334b8` 的 Gallery 二进制中检查 `Siftivra / Secondary` 场景。原生红黄绿标题栏按钮在普通、放大和还原状态下均未遮挡内容标题。触发刷新后，搜索框获得焦点。窗口放大和还原后，已输入的文字仍保留。Rune 未启用 Apple GPU backend，因此本次窗口使用 CPU renderer。此记录只覆盖一个 Gallery 原生窗口场景，不能作为 GPU、IME、VoiceOver 或 G5 完整验收结果。
