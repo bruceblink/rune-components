@@ -1,4 +1,7 @@
-use super::{Fixture, gallery_view, init, native_poll};
+use crate::gallery_view::gallery_view;
+use crate::model::Fixture;
+use crate::runtime::native_poll;
+use crate::scenarios::init;
 
 pub(super) fn app(args: impl IntoIterator<Item = String>) -> rune::App<Fixture> {
     let mut spec = rune::AppSpec::new("Rune Components Gallery", (420., 650.), init, gallery_view);

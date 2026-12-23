@@ -61,4 +61,10 @@ G5 开始前，两个产品必须能用相同、获批的 Rune 与组件提交�
 
 ## 工程改进记录
 
-本次代码基线的 Gallery 位于 `apps/gallery/src/main.rs`，约 1528 行，`gallery_view` 超过 120 行。修改 Gallery 前先按场景构造、交互渲染、命令行入口和测试职责拆分。保留公开运行参数、渲染场景、测试结果和无障碍树行为，并逐项核对后再移除旧实现。
+Gallery 已从原先 1525 行的单文件拆分为独立职责模块。`main.rs` 现为 22 行启动与参数分发。主题和消费端数据、控件构建、Notice/场景渲染、交互模拟、原生窗口启动和 benchmark 均有独立源文件。测试移入核心组件和 Notice 测试模块，原有 Gallery 测试保留。当前 Gallery Rust 文件均少于 600 行，函数均不超过 120 行。
+
+验收在 Rust `1.99.1`、macOS ARM64 完成。`cargo fmt --all -- --check`、`cargo clippy --locked --workspace --all-targets --features rune-components-gallery/visual --no-deps -- -D warnings` 和 `cargo test --locked --workspace --features rune-components-gallery/visual -- --test-threads=1` 均通过；workspace 测试为 `35/35`。`python3 scripts/verify_baseline.py --offline`、`python3 scripts/check_candidate_locks.py` 和 Python 脚本单测 `12/12` 通过。
+
+Gallery CPU 视觉复验覆盖本地化 `32` 场景、主题 `32` 场景、Notice `16` 场景和交互 `4` 场景。与拆分前基线相比，`84/84` 张 PNG 字节完全相同，`84/84` 棵 JSON 树结构完全相同。默认 CLI 组合测试通过；`--bench` 输出的 `2250` 条样本在序号、组别和顺序上与基线一致，耗时不作比较。
+
+macOS `27.2.1` ARM64 真窗检查使用带 Metal 和 Accessibility 支持的 Gallery，二进制 SHA-256 为 `620f2545654aa1a2e27ce6bde84f3f994bf0735923cc1fa0ac8362dfa0648ac1`。中文默认场景下，原生标题栏保持独立；AX 操作成功切换密度、切换 Siftivra 与 RoamSend 场景、切换 Kit 与 Wrapped 实现，并读到传输票据字段的辅助说明。该检查只覆盖这次窗口和操作，不代表 IME、VoiceOver、其他平台或设备性能验收，也不代表 G5 产品接入完成。
