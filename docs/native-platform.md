@@ -83,4 +83,4 @@ Rune 阶段记录 CPU 侧构建、布局、绘制和提交等信息。它不表�
 
 ## 当前状态
 
-G4.1 工程验收已通过 PR #4 的三平台托管 CI。原生窗口、真实 IME、屏幕阅读器、真实设备性能和正式产品界面仍未验收。原生复核可以和 G4.2/G4.3 开发并行，不需要等待下一组件确定。
+G4.1 组件工程验收已通过 PR #4 的三平台托管 CI。Rune Components 自身的原生窗口、真实 IME、屏幕阅读器和真实设备性能仍未验收。Siftivra 的主题切换布局有独立的 macOS 应用窗口验收记录，但该记录仅适用于 Siftivra 产品。后续继续按本手册验证 Rune Components 原生窗口、输入法、辅助技术和设备性能。[Siftivra 界面验收记录](https://github.com/bruceblink/Siftivra/blob/3a6e84c75670525e16d9d6bfe07bec06c2b6179e/docs/ui/53-sidebar-theme-and-reader-layout.md)

@@ -13,7 +13,7 @@
   "consumers": {
     "Siftivra": {
       "repository": "https://github.com/bruceblink/Siftivra",
-      "probe_source_commit": "efebfc344ae18397d2c218ee18735858fd86b619"
+      "probe_source_commit": "3a6e84c75670525e16d9d6bfe07bec06c2b6179e"
     },
     "RoamSend": {
       "repository": "https://github.com/bruceblink/roamsend",

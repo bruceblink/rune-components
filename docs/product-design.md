@@ -4,7 +4,7 @@ Rune Components 为独立的 Rust 原生 UI 产品提供小型、可复用的组
 
 ## 消费者场景
 
-Siftivra 有刷新、搜索、表单输入、进行中和连接状态等交互。用户需能判断操作是否处理中、输入框是否可用，以及当前状态消息表示什么。产品继续提供自己的文字、基础色板、路由和业务动作。当前 Siftivra 主线仍由产品适配器绘制状态通知；组件库源码探针尚未合入该产品。[当前主线组件适配器](https://github.com/bruceblink/Siftivra/blob/1a95f062e023ca492dc94dd7a23aff787d917b86/apps/desktop/src/ui_kit/mod.rs)
+Siftivra 有刷新、搜索、表单输入、进行中和连接状态等交互。用户需能判断操作是否处理中、输入框是否可用，以及当前状态消息表示什么。产品继续提供自己的文字、基础色板、路由和业务动作。当前 Siftivra 主线仍由产品适配器绘制状态通知；组件库源码探针尚未合入该产品。主题切换使用放在侧栏品牌同行的 `36×36pt` 按钮，名称、图标和主题动作由宿主提供。[当前主线组件适配器](https://github.com/bruceblink/Siftivra/blob/3a6e84c75670525e16d9d6bfe07bec06c2b6179e/apps/desktop/src/ui_kit/mod.rs)和[主题按钮](https://github.com/bruceblink/Siftivra/blob/3a6e84c75670525e16d9d6bfe07bec06c2b6179e/apps/desktop/src/ui_sidebar.rs#L15-L43)
 
 RoamSend 的传输包含测量进度、收尾、完成、失败和连接状态。用户需要区分传输字节数达到总量与产品完成校验。PR #9 的原型标注了状态通知和票据错误，但 Rune 产品客户端仍在设计阶段。它提供需求线索，不能算产品已采用共享组件。[RoamSend Rune 迁移计划](https://github.com/bruceblink/roamsend/blob/a073c577be17219466dcbe7ea9cb049457611735/docs/MAINLINE.md#L379)
 

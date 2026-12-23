@@ -14,7 +14,7 @@
 
 1. 运行 `rustc -Vv`，记录 Rust 版本、提交信息和目标平台。再在组件工作区运行 `python scripts/verify_baseline.py`，检查 Rune 来源和本地组件依赖图。
 2. 运行 `python scripts/check_candidate_locks.py`，检查两个候选 Cargo.lock 使用相同 Rune 和组件提交，并确认该候选不能通过生产检查。
-3. 在产品源码快照与策略中记录的探针提交一致且工作树干净时，运行 `python scripts/verify_baseline.py --consumers` 和两个本地探针测试。当前 Siftivra `main` 已更新到 `1a95f062e023ca492dc94dd7a23aff787d917b86`，而 `probe_source_commit` 仍记录 `efebfc344ae18397d2c218ee18735858fd86b619`。因此该命令目前只适用于历史快照。复核新源码后，再更新探针提交并配套修改断言。
+3. 在产品源码快照与策略中记录的探针提交一致且工作树干净时，运行 `python scripts/verify_baseline.py --consumers` 和适用的本地探针测试。Siftivra G3.3 与 G4.1 历史结果绑定 `efebfc344ae18397d2c218ee18735858fd86b619`。G4.2 使用 Siftivra `3a6e84c75670525e16d9d6bfe07bec06c2b6179e` 和 RoamSend PR #9 `a073c577be17219466dcbe7ea9cb049457611735`，已分别通过 `32/32` 和 `4/4` 项本地探针。独立 `theme_toggle` 用例为 `7/7`。深色 separator alpha 从历史源码的 `0.055` 变为 `1.0`，浅色值为 `0.13`。合成后边框对比度见[产品源码验证](../integration/README.md)。
 4. 正式发布冻结后，准备批准的发布策略 JSON 和两个真实产品 Cargo.lock。然后调用 `python scripts/check_consumer_locks.py`，按脚本要求传入 Siftivra 锁文件、RoamSend 锁文件和 `--policy` 发布策略路径。该检查要求组件状态为 `released`，源码为完整 40 位提交，两个产品解析的 Rune 与组件来源完全相同。
 
 在第 4 步的条件满足前，生产锁检查记录为 `NOT_RUN`。不能用候选锁、源码探针、编译通过或仅单个产品锁文件代替该检查。

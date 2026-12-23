@@ -157,6 +157,7 @@ fn actual_product_adapter_and_theme_comparison() {
 // semantic theme contract without a product-approved compositing policy.
 #[test]
 fn actual_theme_contract_audit() {
+    let historical_candidate = env!("CARGO_PKG_NAME") == "siftivra-rune-g33-candidate";
     for dark in [false, true] {
         let t = ThemeTokens::for_appearance(dark);
         let roles = [
@@ -179,9 +180,14 @@ fn actual_theme_contract_audit() {
             .map(|(name, c)| (*name, c.a))
             .collect();
         println!("Siftivra dark={dark} nonopaque roles={nonopaque:?}");
-        // Source evidence: the decorative separator is translucent. It must
-        // not be silently promoted to an opaque control outline.
-        assert!(nonopaque.iter().any(|(name, _)| *name == "separator"));
+        // G3.3 is pinned to the historical product source. Current Siftivra
+        // keeps the light separator translucent and makes the dark one opaque.
+        let separator_is_translucent = (t.separator.a - 1.).abs() > 0.001;
+        assert_eq!(
+            separator_is_translucent,
+            historical_candidate || !dark,
+            "separator alpha must match the pinned Siftivra source for dark={dark}"
+        );
         assert!(
             nonopaque
                 .iter()

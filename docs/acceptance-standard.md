@@ -8,7 +8,8 @@
 - G3.1 检查旧 API 兼容、新增控件配置、Progress 精确完成语义、两个历史消费者探针、Windows UTF-8 视觉检查和三平台托管 CI。
 - G3.2 检查默认主题兼容、系统偏好优先级、状态和焦点保持、32 个参考场景和 32 个主题 CPU 场景，以及三平台托管 CI。
 - G3.3 只证明当时固定的消费者源码快照和不可变候选锁。它不代表当前产品提交或生产集成。
-- G4.1 工程证据来自 PR #4 head `9509760` 的托管 CI 运行 `51334316018`，其中 Ubuntu、macOS 和 Windows 检查全部通过。相关组件代码树与当前代码基线相同。此证据不表示当前 `main` 的独立 push CI 已三平台通过。
+- G4.1 工程证据来自 PR #4 head `9509760` 的托管 CI 运行 `51334316018`，其中 Ubuntu、macOS 和 Windows 检查全部通过。该次验收代码树绑定到 `ed8817c` 和 `940a14d`。这项证据不表示当前 `main` 的独立 push CI 已三平台通过。
+- G4.2 在固定消费者源码和 Rune revision 上检查 API 适用性与主题按钮行为。Siftivra `3a6e84c` 共 `32/32`，RoamSend PR #9 `a073c57` 共 `4/4`。Siftivra 的对比度数值与合成 Runtime 范围见[G4.2 复核记录](g42-consumer-controls.md)。组件探针验证 API 表达能力，不表示产品已迁移。
 - G5 需要三个桌面平台的原生窗口、键盘/鼠标、物理 IME、视觉、辅助技术和真实性能证据，也需要两个真实产品构建、生产锁文件一致性、许可证审查、发布清单和可执行回滚记录。
 
 ## 标准本地检查
@@ -39,7 +40,7 @@ python scripts/run_notice_visual.py target/debug/rune-components-gallery
 
 视觉检查要求 Python 3.11+ 和 `Pillow==11.3.0`。缺少 Pillow 时，先安装 `python -m pip install Pillow==11.3.0`，再运行上述场景。
 
-消费者源码探针要求产品检出与 `compatibility-policy.json` 中的探针提交一致且工作树干净。当前 Siftivra `main` 已超过历史探针提交，复核并更新快照前，不能把历史探针命令报告为当前源码通过。
+消费者源码探针要求产品检出与 `compatibility-policy.json` 中的探针提交一致且工作树干净。Siftivra G3.3/G4.1 的历史探针绑定 `efebfc344ae18397d2c218ee18735858fd86b619`。G4.2 的测试来源是 Siftivra `3a6e84c75670525e16d9d6bfe07bec06c2b6179e` 和 RoamSend PR #9 `a073c577be17219466dcbe7ea9cb049457611735`。两者当前适用探针已通过。具体来源、命令和记录见[产品源码验证](../integration/README.md)。
 
 ## 原生和真实产品证据
 
