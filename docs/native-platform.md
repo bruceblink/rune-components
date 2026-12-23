@@ -39,9 +39,11 @@ Windows 使用 `target/debug/rune-components-gallery.exe`，并在 PowerShell �
 
 | 平台 | 输入法与辅助技术 | 显示配置 |
 | --- | --- | --- |
-| macOS ARM64 | 系统拼音和日语输入法、VoiceOver | Retina 与普通显示器，记录系统缩放 |
-| Windows x64 | Microsoft Pinyin/IME、日语 IME、Narrator | 100%、150%、200% |
-| Linux | IBus/Fcitx5 拼音和日语输入法、Orca | Wayland 与 X11 分别记录实际可用后端 |
+| macOS ARM64 | ABC、Apple SCIM 简体拼音（ITABC）、VoiceOver | Retina 与普通显示器，记录系统缩放 |
+| Windows x64 | 英文键盘、Microsoft Pinyin、Narrator | 100%、150%、200% |
+| Linux | 英文键盘、实际可用的 IBus/Fcitx5 简体中文拼音、Orca | Wayland 与 X11 分别记录实际可用后端 |
+
+当前原生文字输入验收要求覆盖英文输入和简体中文输入。日语界面、日语控件标签和日语无头场景继续参与兼容检查。实际日语 IME 不属于当前必需设备条件。
 
 每个平台按以下项目检查。
 
@@ -50,7 +52,7 @@ Windows 使用 `target/debug/rune-components-gallery.exe`，并在 PowerShell �
 3. 对 TextInput 检查 IME 预编辑、选词、提交、取消、重新转换、组合字符、双向文本、剪贴板和只读行为。
 4. 对 Progress 检查 `Unknown`、`Measured` 零值/部分/full-but-unverified 和 `Verified`，再检查系统减少动态效果及辅助技术播报。
 5. 对 Notice 检查 `Static`、`Polite` 和 `Assertive` 角色与实际播报，确认语气不会替代消息内容。
-6. 检查两个产品参考场景、浅深主题、四种语言和 320/390/900 逻辑像素布局，记录字形、裁剪、对比、焦点、缩放和窗口调整结果。
+6. 检查两个产品参考场景、浅深主题、英文和简体中文输入、以及 320/390/900 逻辑像素布局。记录字形、裁剪、对比、焦点、缩放和窗口调整结果。四种界面语言仍由本地化视觉场景检查。
 
 CPU 截图用于参考布局和文本回归。不要要求不同操作系统的像素完全一致。首次原生截图建立该平台基线，之后只在同一硬件、系统、字体和缩放配置下比较并人工检查差异。
 
