@@ -3,7 +3,9 @@ mod product_model {
     include!(concat!(env!("OUT_DIR"), "/product_slice.rs"));
 }
 use product_model::{Progress, TransferPhase};
-use rune::{Color, Cx, El, Env, Ime, Runtime, TextEdit, col};
+use rune::{Color, Cx, El, TextEdit, col};
+#[cfg(test)]
+use rune::{Env, Ime, Runtime};
 use rune_component_contracts::{ButtonState, EditMode, InputState, ProgressState};
 use rune_kit_core::{ButtonMetrics, Kit, PaletteSeed};
 const PROTOTYPE: &str =
@@ -56,8 +58,8 @@ fn kit(dark: bool) -> Kit {
     k.metrics.button = Some(m);
     k
 }
-fn project(p: &Progress, verified: bool) -> ProgressState {
-    if verified {
+fn project(p: &Progress, phase: TransferPhase, verified: bool) -> ProgressState {
+    if verified && phase == TransferPhase::Completed && p.total == p.processed {
         ProgressState::Verified
     } else if p.total == 0 {
         ProgressState::Unknown
@@ -116,7 +118,7 @@ fn view(s: &State, _: &mut Cx<State>) -> El {
             rune_components::progress(
                 "progress",
                 "Transfer progress",
-                project(&s.progress, s.verified),
+                project(&s.progress, s.phase, s.verified),
                 &k,
             )
             .unwrap(),
@@ -165,6 +167,11 @@ fn actual_progress_slice_and_prototype() {
         rt.frame(0.064);
         assert_eq!(rt.state.requests, 1);
         assert!(rt.state.phase.is_active());
+        rt.update(|_, tx| tx.focus("ticket", true));
+        rt.frame(0.068);
+        rt.ime(Ime::Commit("must-not-append".into()));
+        rt.frame(0.072);
+        assert_eq!(rt.state.ticket.text, "synthetic");
         rt.update(|s, _| {
             s.progress.processed = 100;
             s.progress.total = 100;
@@ -172,13 +179,13 @@ fn actual_progress_slice_and_prototype() {
         });
         rt.frame(0.080);
         assert_eq!(p(&rt), Some(1.));
-        assert!(!project(&rt.state.progress, false).is_verified());
+        assert!(!project(&rt.state.progress, rt.state.phase, false).is_verified());
         rt.update(|s, _| {
             s.verified = true;
             s.phase = TransferPhase::Completed;
         });
         rt.frame(0.096);
-        assert!(project(&rt.state.progress, true).is_verified());
+        assert!(project(&rt.state.progress, rt.state.phase, true).is_verified());
         println!(
             "RoamSend actual phase/progress slice + prototype dark={dark} requests={} tree={:?}",
             rt.state.requests,
@@ -192,9 +199,58 @@ fn actual_progress_slice_and_prototype() {
                 total: 1,
                 ..Default::default()
             },
+            TransferPhase::Finalizing,
             false
         )
         .fraction()
         .is_err()
     );
+}
+
+#[test]
+fn stale_verification_cannot_override_phase_or_invalid_measurement() {
+    let mut p = Progress {
+        processed: 10,
+        total: 10,
+        ..Default::default()
+    };
+    for phase in [
+        TransferPhase::Idle,
+        TransferPhase::Finalizing,
+        TransferPhase::Failed,
+        TransferPhase::Stopping,
+    ] {
+        assert!(!project(&p, phase, true).is_verified());
+    }
+    assert!(project(&p, TransferPhase::Completed, true).is_verified());
+    assert!(!project(&p, TransferPhase::Completed, false).is_verified());
+    p.processed = 11;
+    assert!(
+        project(&p, TransferPhase::Completed, true)
+            .fraction()
+            .is_err()
+    );
+    p.processed = 9;
+    assert!(!project(&p, TransferPhase::Completed, true).is_verified());
+}
+
+#[test]
+fn actual_prototype_border_is_not_a_control_outline() {
+    use rune_component_contracts::contrast;
+    let rgb = |c: Color| {
+        let [r, g, b, a] = c.premul_srgb(1.);
+        assert_eq!(a, 1.);
+        [r, g, b].map(|v| (v.clamp(0., 1.) * 255.).round() as u8)
+    };
+    for dark in [false, true] {
+        let ratio = contrast(
+            rgb(role_color(dark, "line")),
+            rgb(role_color(dark, "surface")),
+        );
+        println!("RoamSend dark={dark} decorative line/surface contrast={ratio:.3}");
+        assert!(
+            ratio < 3.,
+            "source line changed; review control outline mapping"
+        );
+    }
 }

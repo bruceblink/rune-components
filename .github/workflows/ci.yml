@@ -47,6 +47,7 @@ jobs:
           set -o pipefail
           mkdir -p evidence
           python scripts/verify_baseline.py 2>&1 | tee evidence/version-gate.log
+          python scripts/check_candidate_locks.py
           python -m unittest discover -s scripts -p 'test_*.py'
       - name: Lint workspace
         run: cargo clippy --locked --workspace --all-targets --features rune-components-gallery/visual --no-deps -- -D warnings
