@@ -33,6 +33,20 @@ python scripts/run_notice_visual.py target/debug/rune-components-gallery
 
 G4.1 engineering exit requires all three hosted desktop CI jobs for the exact PR head, in addition to local evidence. Native OS accessibility and production integration remain separately unaccepted. No release or tag is authorized.
 
+补充记录：上述三平台托管 CI 要求已由 PR #4 的 head 和运行记录满足。后续 `main` push 运行单独记录，不能据此改写 PR 验收结论。
+
 ## Local evidence recorded 2026-12-23
 
-Linux / Rust 1.99.1: 34 workspace Rust tests, strict Clippy and format check, exact source graph (including both local consumer checkouts), candidate lock gate, and 12 Python gate tests passed. Siftivra: 12 baseline tests plus 11 tests in the separate notice target (10 upstream tests repeated, 1 new integration test). RoamSend: 3 baseline tests plus 1 new integration test. Existing 32 localized and 32 theme CPU visual cases passed; all 16 new notice CPU visual cases passed. No physical device or native screen reader was exercised. CI is required independently.
+Linux / Rust 1.99.1: 34 workspace Rust tests, strict Clippy and format check, exact source graph (including both local consumer checkouts), candidate lock gate, and 12 Python gate tests passed. Siftivra: 12 baseline tests plus 11 tests in the separate notice target (10 upstream tests repeated, 1 new integration test). RoamSend: 3 baseline tests plus 1 new integration test. Existing 32 localized and 32 theme CPU visual cases passed; all 16 new notice CPU visual cases passed. No physical device or native screen reader was exercised.
+
+## 2026-12-23 复核记录
+
+PR #4 head `950976038fd1f68ba5233c43207cf982c4db520c` 的 [托管 CI 运行 51334316018](https://github.com/bruceblink/rune-components/actions/runs/51334316018) 中，Ubuntu、macOS 和 Windows 全部通过。该运行满足 G4.1 三平台工程验收。
+
+独立 push 检查 [51357198738](https://github.com/bruceblink/rune-components/actions/runs/51357198738) 中，Ubuntu 和 Windows 通过，macOS 因 ARM64 runner 未分配而取消。`ed8817c` 的 push 检查 [51360653388](https://github.com/bruceblink/rune-components/actions/runs/51360653388) 在 2026-12-23 14:59 UTC 快照中，Ubuntu 和 Windows 通过，macOS 尚无结果。该快照不改变 PR #4 的 G4.1 验收记录。
+
+本机 macOS ARM64、Rust 1.99.1 在 `ed8817c` 上通过格式、严格 Clippy、34 个工作区 Rust 测试、12 个 Python 测试、基线和候选锁检查、`visual,native-perf` Gallery 构建，以及 32 个本地化、32 个主题和 16 个 Notice CPU 场景。
+
+在独立临时目录中，Siftivra `efebfc344ae18397d2c218ee18735858fd86b619` 和 RoamSend `a073c577be17219466dcbe7ea9cb049457611735` 的干净源码检出通过 `verify_baseline.py --consumers`、候选锁检查和本地产品测试。G3.3 两个候选测试分别通过 12 项和 3 项。G4.1 测试中，Siftivra 通过 12 项基线与 11 项 Notice 目标测试，后者含 10 项重复上游测试。RoamSend 通过 3 项基线与 1 项 Notice 测试。这些结果只对应记录的历史源码提交。
+
+Siftivra 当前 `main` 的只读来源复核和主题差异见[当前源码基线](../integration/README.md#当前源码基线)。旧探针结果没有覆盖该新提交。下一步按[设计与开发计划](01-design-development-plan.md)复查当前来源，再成对更新探针。G3.3 和 G4.1 探针准备及复验步骤见[消费者验证说明](../integration/README.md)。

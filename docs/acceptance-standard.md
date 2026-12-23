@@ -1,8 +1,48 @@
-# Acceptance standard
-Record source, compile, headless Runtime, actual CPU visual, OS-native window, real device and real product evidence separately. PASS/FAIL/BLOCKED/NOT_RUN; no substitution.
-G3.0 engineering gate: independent Git-pinned Workspace, GPL license, lock invariants, compile/test/format/lint, Gallery, CI definition and actual run evidence when available. Native hardware absence is not an initialization blocker.
-G5 release gate: all three desktop platform native window, keyboard/mouse, physical IME, visual, accessibility and actual performance, plus paired actual product regression and release lock. No silent exclusions. Native CI hosted smoke covers virtual infrastructure only; physical device evidence must use appropriate dedicated runners. Mobile targets not validated.
-G3.1 engineering gate: retain G3.0 APIs, verify additive presentation changes and contract constructors, exact measured/verified distinction even under float rounding, both product probes, UTF-8 visual regression on Windows, all three hosted matrices. Preserve physical/native gate independently.
-G3.2 engineering gate: preserve all G3.1 APIs and defaults; test host accessibility preference precedence and explicit theme adaptation; preserve focus, text and progress state on preference/locale changes; maintain the 32 reference stories and run the 32 opt-in CPU theme stories with geometry and motion checks. Three hosted desktop checks remain required. Native or release gates are unchanged.
+# 验收标准
 
-G4.1 engineering gate: preserve G3.3 immutable candidate probes; compare real source notice semantics and project real transfer phases in paired local probes; verify stable notice identity, explicit live policy and 16 additional CPU visual cases. Three hosted desktop checks remain mandatory. OS assistive technology, production UI parity, and release gates remain separate.
+验收记录分别标注源码、编译、无头 Runtime、CPU 视觉、原生窗口、真实设备和真实产品证据。每项使用 `PASS`、`FAIL`、`BLOCKED` 或 `NOT_RUN`。不同类型的证据不能互相替代。
+
+## 阶段验收
+
+- G3.0 检查独立 Git 固定 Workspace、许可证、锁文件约束、编译、测试、格式、lint、Gallery 和三平台托管 CI。初次 Windows CPU 视觉检查失败在 G3.1 修复，之后通过 UTF-8 处理和回归检查。
+- G3.1 检查旧 API 兼容、新增控件配置、Progress 精确完成语义、两个历史消费者探针、Windows UTF-8 视觉检查和三平台托管 CI。
+- G3.2 检查默认主题兼容、系统偏好优先级、状态和焦点保持、32 个参考场景和 32 个主题 CPU 场景，以及三平台托管 CI。
+- G3.3 只证明当时固定的消费者源码快照和不可变候选锁。它不代表当前产品提交或生产集成。
+- G4.1 工程证据来自 PR #4 head `9509760` 的托管 CI 运行 `51334316018`，其中 Ubuntu、macOS 和 Windows 检查全部通过。相关组件代码树与当前代码基线相同。此证据不表示当前 `main` 的独立 push CI 已三平台通过。
+- G5 需要三个桌面平台的原生窗口、键盘/鼠标、物理 IME、视觉、辅助技术和真实性能证据，也需要两个真实产品构建、生产锁文件一致性、许可证审查、发布清单和可执行回滚记录。
+
+## 标准本地检查
+
+```sh
+rustc -Vv
+cargo fmt --all -- --check
+cargo clippy --locked --workspace --all-targets --features rune-components-gallery/visual --no-deps -- -D warnings
+cargo test --locked --workspace --features rune-components-gallery/visual -- --test-threads=1
+python scripts/verify_baseline.py
+python scripts/check_candidate_locks.py
+python -m unittest discover -s scripts -p 'test_*.py'
+```
+
+G4.1 还必须核对 G3.3 候选锁、两个固定产品源码快照和各自的探针结果；验证 Notice 稳定 key、显式 `Static`/`Polite`/`Assertive` 策略，以及额外 16 个 CPU 演示场景。当前消费者源码变更后，先更新来源快照和探针，再报告通过。
+
+视觉检查使用下面的命令顺序。三组共验证 32 个本地化参考场景、32 个主题场景和 16 个 Notice 场景。
+
+```sh
+cargo build --locked -p rune-components-gallery --features visual,native-perf
+python scripts/run_localized_visual.py target/debug/rune-components-gallery
+python scripts/check_localized_visual.py
+python scripts/run_theme_visual.py target/debug/rune-components-gallery
+python scripts/run_notice_visual.py target/debug/rune-components-gallery
+```
+
+在 Windows 上，Gallery 二进制名为 `target/debug/rune-components-gallery.exe`。三平台托管 CI 还必须执行 Gallery 构建和上述视觉场景。原生窗口与设备验收按 [原生平台手册](native-platform.md) 执行。
+
+视觉检查要求 Python 3.11+ 和 `Pillow==11.3.0`。缺少 Pillow 时，先安装 `python -m pip install Pillow==11.3.0`，再运行上述场景。
+
+消费者源码探针要求产品检出与 `compatibility-policy.json` 中的探针提交一致且工作树干净。当前 Siftivra `main` 已超过历史探针提交，复核并更新快照前，不能把历史探针命令报告为当前源码通过。
+
+## 原生和真实产品证据
+
+托管 CI 可以证明托管环境中的编译、无头运行和 CPU 视觉路径。它不能证明物理设备、真实窗口、实际 IME、屏幕阅读器或设备端性能。缺少这些证据时，保持 `BLOCKED` 或 `NOT_RUN`。移动平台当前没有验收证据。
+
+设计边界和当前阶段顺序见 [设计与开发计划](01-design-development-plan.md)。设备执行细节见 [原生平台手册](native-platform.md)。

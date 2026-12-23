@@ -1,3 +1,26 @@
-# Compatibility policy
-compatibility-policy.json is the authoritative version policy: Rune and Rune Kit Core at the exact same Git revision, components/contracts at 0.1.0 unreleased. Never claim a released component SHA until a release manifest can record the immutable source externally; a Git commit cannot contain its own hash. Candidate SHA is the actual checked Git HEAD. Both products use one same released SHA and version; transition/rollback as paired transactions. Tests for mixed pin, repository, duplicates and unreleased status are mandatory.
-Production lock verification: scripts/check_consumer_locks.py with an approved release policy file and both actual locks. Current probes are not production integration. GitHub commits may have different SHA from local Git Bundle commits while tree contents are identical. Use remote immutable commit for consumer releases.
+# 兼容策略
+
+## 固定规则
+
+- `compatibility-policy.json` 保存开发版本、组件版本、Rune revision 和消费者源码探针提交。
+- Rune 与 Rune Kit Core 必须使用同一个完整 Git revision。
+- `rune-component-contracts` 和 `rune-components` 必须使用同一版本和同一不可变源码提交。
+- 当前组件版本为 `0.1.0`，状态为未发布。正式发布清单生成前，不填写已发布组件提交。
+- 两个产品必须成对使用同一个正式组件版本和源码提交。升级和回滚都要同时处理两个产品。
+- 候选锁只记录开发候选，不是生产锁，也不能证明产品已经完成真实接入。
+- `verify_baseline.py` 检查 Rune 与 Rune Kit Core 的 Git 来源、Workspace 组件 Cargo 依赖图和来源一致性。它不检查 Rust 版本。Rust 工具链单独用 `rustc -Vv` 核对，并记录目标平台。
+
+## 检查顺序
+
+1. 运行 `rustc -Vv`，记录 Rust 版本、提交信息和目标平台。再在组件工作区运行 `python scripts/verify_baseline.py`，检查 Rune 来源和本地组件依赖图。
+2. 运行 `python scripts/check_candidate_locks.py`，检查两个候选 Cargo.lock 使用相同 Rune 和组件提交，并确认该候选不能通过生产检查。
+3. 在产品源码快照与策略中记录的探针提交一致且工作树干净时，运行 `python scripts/verify_baseline.py --consumers` 和两个本地探针测试。当前 Siftivra `main` 已更新到 `1a95f062e023ca492dc94dd7a23aff787d917b86`，而 `probe_source_commit` 仍记录 `efebfc344ae18397d2c218ee18735858fd86b619`。因此该命令目前只适用于历史快照。复核新源码后，再更新探针提交并配套修改断言。
+4. 正式发布冻结后，准备批准的发布策略 JSON 和两个真实产品 Cargo.lock。然后调用 `python scripts/check_consumer_locks.py`，按脚本要求传入 Siftivra 锁文件、RoamSend 锁文件和 `--policy` 发布策略路径。该检查要求组件状态为 `released`，源码为完整 40 位提交，两个产品解析的 Rune 与组件来源完全相同。
+
+在第 4 步的条件满足前，生产锁检查记录为 `NOT_RUN`。不能用候选锁、源码探针、编译通过或仅单个产品锁文件代替该检查。
+
+GitHub 提交与本地 Git Bundle 可能有不同提交哈希，但文件树可以相同。产品发布使用远端不可变提交，并记录版本、Rune revision、锁文件摘要、工具链和平台范围。
+
+反向测试必须继续覆盖混用 Rune revision、错误 Git 仓库、重复依赖、组件版本不匹配、未发布状态和未固定的组件提交。对应测试用例见 `scripts/test_consumer_locks.py` 和 `scripts/test_candidate_locks.py`。
+
+设计和阶段顺序见 [设计与开发计划](01-design-development-plan.md)。发布冻结和回滚要求见 [发布策略](release-policy.md)。

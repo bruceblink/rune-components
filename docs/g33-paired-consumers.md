@@ -2,6 +2,8 @@
 
 Date: 2026-12-23. Status: G3.3 development probe; not production release.
 
+本页记录对应以下固定快照。后续产品提交不自动继承这些结果。新旧来源差异和复核步骤见 [当前源码基线](../integration/README.md#当前源码基线)。
+
 ## Source receipts
 - Siftivra: efebfc344ae18397d2c218ee18735858fd86b619, clean checkout. Its desktop manifest actually pins Rune 32ca207562f0f043d00773373f914f389ac7dc34; no shared kit dependency. U2 remains NOT_APPLICABLE until independently demonstrated benefit. Source: [desktop adapter](https://github.com/bruceblink/Siftivra/blob/efebfc344ae18397d2c218ee18735858fd86b619/apps/desktop/src/ui_kit/mod.rs), [U2 decision](https://github.com/bruceblink/Siftivra/blob/efebfc344ae18397d2c218ee18735858fd86b619/docs/ui/13-u2-adapter-decision.md).
 - RoamSend: main 2a050cf6dfde11746c296f049b369288ab31b37d; [PR #9](https://github.com/bruceblink/roamsend/pull/9) head a073c577be17219466dcbe7ea9cb049457611735. Rune migration remains design/R0 planning, not an implemented Rune client. Probe reads real phase/progress model and CSS; the ticket UI is synthetic.
@@ -27,3 +29,7 @@ See integration/README.md. The two candidate locks are versioned separately from
 
 ## Exit / next steps
 G3.3 probe gate: PASS. Production integration: NOT_RUN for RoamSend; Siftivra compile experiment only, theme migration BLOCKED. Native device and OS input acceptance: NOT_RUN. Keep one approved Git candidate for both products; do not update only one product. G4 can prioritize real remaining feedback/control gaps independently without forcing UI rewrites; full release remains G5.
+
+## 2026-12-23 来源快照说明
+
+只读复核发现 Siftivra `main` 已前进到 `1a95f062e023ca492dc94dd7a23aff787d917b86`，比本页探针快照多 18 个提交。RoamSend PR #9 第 9 节仍描述 R0 规划。当前源码差异和下一步探针更新方式见[当前源码基线](../integration/README.md#当前源码基线)。本页原探针结果继续只适用于所记录的历史快照。G4.2 阶段顺序见[设计与开发计划](01-design-development-plan.md)。

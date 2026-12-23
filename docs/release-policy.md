@@ -1,6 +1,18 @@
-# Release policy
-Development 0.1.0, unpublished (publish=false). GPL-3.0-or-later, preserve MIT notices and all third-party licenses. Never reuse a publicly released version for different bytes. At release freeze approved Git commit, version, Rune revision, lock/artifact digests, toolchain, compatibility and platform matrix. Record API changes, migration, known limitations, and rollback.
-1. Pass pinned dependency graph, format, lint, contracts, visual and native/device gates.
-2. Complete both actual product integrations and validate actual locks at same revision. Probe evidence alone insufficient.
-3. Review licenses/assets and provenance. User authorization needed for release tags, registry or binary publishing. Git source releases remain possible without crates.io.
-4. Publish immutable manifest and checksums, update products via independent reviewed changes; coordinated rollback on failure.
+# 发布策略
+
+当前组件版本为 `0.1.0`，尚未发布。项目许可证为 GPL-3.0-or-later。保留 Rune MIT 许可说明和所有第三方许可证。已公开发布的版本不得用于不同内容。
+
+## 发布冻结
+
+发布前应在正式发布策略记录中固定并获批完整 40 位 Git 提交、组件版本、Rune revision、锁文件和构建产物摘要、Rust 工具链、兼容策略和平台范围。`compatibility-policy.json` 的 `development` 状态、`unreleased` 版本和 `publish=false` 开发配置不能作为正式发布策略。发布记录说明 API 变化、产品迁移、已知限制和回滚步骤。
+
+## 发布验收顺序
+
+1. 检查不可变依赖来源、格式、lint、状态测试、CPU 视觉和原生设备证据。
+2. 完成两个真实产品的集成，并用同一发布策略检查两个真实产品锁文件。
+3. 检查许可证、产品素材来源和依赖来源。
+4. 生成不可变发布清单和校验摘要，由两个产品分别进行审查更新，并记录可执行的成对回滚步骤。
+
+源码发布不要求发布到 crates.io。创建 release 标签、发布 registry 包或发布二进制仍须获得明确授权。
+
+当前真实产品集成、原生设备验收和生产锁检查状态见 [设计与开发计划](01-design-development-plan.md) 与 [兼容策略](compatibility-policy.md)。

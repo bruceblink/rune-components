@@ -12,3 +12,4 @@
 - G3.3: pin paired isolated Git candidate workspaces to the same merged G3.2 revision; check both manifests, locks and transitive Git origins in CI without treating the candidate as a release.
 - Refresh the real Siftivra source probe; record product theme outline gaps and guard against stale RoamSend verification in the consumer projection. No production product changes.
 - G4.1: add typed persistent Notice feedback (five tones, explicit static/polite/assertive policy) over Rune Kit Core Callout; add localized Gallery stories and paired local source probes.
+- 文档：统一组件责任、来源快照、验收证据和 G4.2–G5 开发顺序，并补充原生平台复核步骤。

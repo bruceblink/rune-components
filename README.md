@@ -29,6 +29,8 @@ Windows: append .exe to binary path. Native GUI needs a desktop/compositor; see 
 
 See examples/README.md, benchmarks/README.md, CONTRIBUTING.md and docs/compatibility-policy.md. Source is GPL-3.0-or-later; Rune is an external MIT dependency (NOTICE). No public release or consumer migration yet.
 
+当前设计边界、阶段状态和开发顺序见[设计与开发计划](docs/01-design-development-plan.md)。
+
 ## Semantic theme profiles (G3.2)
 Existing `theme_kit(theme)` preserves the initial reference styling. Use `themed_kit(theme, preferences, environment)` for deterministic profiles or `view_theme_kit(theme, preferences, cx)` once at the application root to follow system accessibility preferences. See [G3.2 design](docs/g32-theme-gallery.md).
 
