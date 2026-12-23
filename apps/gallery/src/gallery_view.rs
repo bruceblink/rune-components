@@ -384,15 +384,16 @@ fn cycle_input_mode(s: &mut Fixture) {
 
 fn cycle_progress(s: &mut Fixture) {
     s.progress = match s.progress {
+        ProgressState::Measured { .. } if s.progress.is_fully_measured() => ProgressState::Verified,
         ProgressState::Unknown => ProgressState::Measured {
-            done: 50,
+            done: 0,
             total: 100,
         },
-        ProgressState::Measured { done: 50, .. } => ProgressState::Measured {
-            done: 100,
-            total: 100,
+        ProgressState::Measured { done: 0, total } => ProgressState::Measured {
+            done: total / 2 + total % 2,
+            total,
         },
-        ProgressState::Measured { .. } => ProgressState::Verified,
+        ProgressState::Measured { total, .. } => ProgressState::Measured { done: total, total },
         ProgressState::Verified => ProgressState::Unknown,
     };
 }

@@ -12,6 +12,8 @@ mod theme;
 mod tests_core;
 #[cfg(test)]
 mod tests_notice;
+#[cfg(test)]
+mod tests_progress;
 
 fn main() {
     match std::env::args().nth(1).as_deref() {

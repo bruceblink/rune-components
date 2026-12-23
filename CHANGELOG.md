@@ -14,3 +14,4 @@
 - G4.1: add typed persistent Notice feedback (five tones, explicit static/polite/assertive policy) over Rune Kit Core Callout; add localized Gallery stories and paired local source probes.
 - 文档：统一组件责任、来源快照、验收证据和 G4.2–G5 开发顺序，并补充原生平台复核步骤。
 - Add opt-in `GALLERY_INPUT_SAMPLE=1` for synthetic TextInput mode checks in the Gallery. Existing localized reference visuals clear this option.
+- Expand the Gallery progress-state control to expose a zero measurement and test state-derived value text, numeric values, accessibility actions and locale changes across the complete lifecycle.
