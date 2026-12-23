@@ -1,6 +1,6 @@
 # 开发计划索引
 
-G4.2 消费者控件复核已完成。Siftivra 当前快照 `3a6e84c` 的本地探针为 `32/32`，RoamSend `a073c57` 为 `4/4`。Rune Kit Core 的 `IconButton` 表达已审阅的 action 与 toggle 语义。当前没有新增公共 API。后续组件库原生验收和 G5 产品集成仍未完成。详见[设计与开发计划](01-design-development-plan.md)。
+G4.2 消费者控件复核已完成。Siftivra 当前快照 `3a6e84c` 的本地探针为 `32/32`。RoamSend `a073c57` 的本地探针为 `4/4`。Rune Kit Core 的 `IconButton` 表达已审阅的 action 与 toggle 语义。当前没有新增公共 API。RoamSend `main` 提交 `c31c9e8` 在 `experiments/rune-r0/` 加入隔离探针，并使用未发布的 Rune Components `0.1.0` 候选。macOS ARM64、Rust 1.99.1 下的干净检出和本地复跑通过 4 项测试、严格 Clippy、构建、headless 与原生检查。托管 workflow 结果尚未核验。整体 R0 仍未验收。探针不代表生产客户端接入。组件库其他原生检查和 G5 产品集成仍未完成。详见[设计与开发计划](01-design-development-plan.md)和[RoamSend R0 实验记录](https://github.com/bruceblink/roamsend/blob/c31c9e8d5806a977d4c51954f718e2a6dc32a8a1/experiments/rune-r0/README.md)。
 
 | 阶段 | 交付 | 状态和记录 |
 | --- | --- | --- |
@@ -14,4 +14,4 @@ G4.2 消费者控件复核已完成。Siftivra 当前快照 `3a6e84c` 的本地�
 | G4.3 | 只有证据表明需要共用封装时，才实现组件增量 | 未进入。G4.2 没有确认需要公共 API 增量 |
 | G5 | 两产品实际接入、原生设备和正式发布验收 | 未开始 |
 
-反馈与控件、导航与布局、数据视图、浮层、移动和流式场景仍是潜在需求来源。它们没有预设组件或交付排期。组件库自身的原生验收按[原生平台手册](native-platform.md)继续。G5 开始前另需真实产品构建、生产锁和产品批准。通用验收要求见[验收标准](acceptance-standard.md)。
+RoamSend R0 的本地干净检出与 `main` 复跑已经通过。整体 R0 仍须满足全部退出条件，包括核验托管 workflow 结果。在此之前，不标记 R0 完成，也不开始依赖它的 R1。R0、R1、R2 和 R3 完成后，R4 才将 Notice 接入真实 Rune 工作区 ViewState。R5 再用 sendmer 事件驱动 Progress 和传输结果，并完成双真实端点验证。反馈控件、导航、数据视图、浮层、移动和流式场景是后续需求来源，目前没有预设组件。组件库其余原生验收按[原生平台手册](native-platform.md)继续。G5 还要求两个应用构建、使用同一获批组件版本并通过产品验收。通用标准见[验收标准](acceptance-standard.md)。
