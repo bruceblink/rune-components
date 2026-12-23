@@ -30,7 +30,7 @@ def main():
     env={k:v for k,v in os.environ.items() if not k.startswith(('GALLERY_','RUNE_'))}
     env.update(GALLERY_STORY='components',GALLERY_PRODUCT=a.product,GALLERY_THEME=a.theme,GALLERY_LOCALE=a.locale)
     if a.mode=='perf':
-        env.update(GALLERY_PERF_HZ=str(a.rate))
+        env.update(GALLERY_PERF_HZ=str(a.rate),RUNE_GPU_LOG='1')
     receipt={'utc':datetime.now(timezone.utc).isoformat(),'os':platform.system(),'os_release':platform.release(),'arch':platform.machine(),'cpu':platform.processor(),'logical_cpu':os.cpu_count(),'display_env':bool(os.getenv('DISPLAY')),'wayland_env':bool(os.getenv('WAYLAND_DISPLAY')),'rune_commit':policy['rune_commit'],'components_commit':component_head,'version':policy['rune_components_version'],'lock_sha256':sha(ROOT/'Cargo.lock'),'binary_sha256':sha(binary),'mode':a.mode,'rate':a.rate if a.mode=='perf' else None,'product':a.product,'theme':a.theme,'locale':a.locale,'runs':[],'manual_review':{'physical_device':None,'gpu':None,'display_scale':None,'ime':None,'visual':None,'accessibility':None,'input_to_display_latency':None,'cpu_gpu_memory_measurement':None,'reviewer':None},'status':'BLOCKED'}
     for n in range(a.runs):
         fname=f'run-{n+1}.log'

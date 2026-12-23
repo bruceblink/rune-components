@@ -20,9 +20,18 @@ python scripts/native_device.py --binary target/debug/rune-components-gallery --
 python scripts/native_device.py --binary target/debug/rune-components-gallery --out evidence/native/perf-60hz --mode perf --rate 60 --runs 3
 ```
 
+macOS ARM64 的正式设备测量需显式启用 Rune Metal 后端，并记录编译器版本与 Gallery 哈希。
+
+```sh
+cargo +1.99.1 build --locked -p rune-components-gallery --features visual,native-perf,rune/metal-backend
+shasum -a 256 target/debug/rune-components-gallery
+python scripts/native_device.py --binary target/debug/rune-components-gallery --out evidence/native/perf-metal-10hz --mode perf --rate 10 --runs 3
+python scripts/native_device.py --binary target/debug/rune-components-gallery --out evidence/native/perf-metal-60hz --mode perf --rate 60 --runs 3
+```
+
 Windows 使用 `target/debug/rune-components-gallery.exe`，并在 PowerShell 与 Python 3.11+ 环境运行。每个输出目录必须预先不存在。每个产品、主题和语言组合使用独立窗口场景。
 
-脚本会清除继承的 Rune/Gallery 实验环境变量，并核对源码提交和锁文件。二进制哈希不能证明可复现构建。记录构建命令、日志、Rust 版本、耗时和二进制 SHA256。脚本成功只表示检查程序执行完毕，仍需人工复核。
+脚本会清除继承的 Rune/Gallery 实验环境变量，并核对源码提交和锁文件。性能采集会为受控的 Gallery 子进程设置 `RUNE_GPU_LOG=1`，并把 Rune 后端诊断写入每次采集的 `run-*.log`。在 macOS ARM64 测量中，应在每个日志中确认 Rune 报告使用 Metal 后端。若日志报告 GPU 初始化失败并改用 CPU renderer，应保留该结果，不能将 CPU 数据记作 Metal 性能。脚本不会依据诊断文字改变 receipt 状态。二进制哈希不能证明可复现构建。记录构建命令、日志、Rust 版本、耗时和二进制 SHA256。脚本成功只表示检查程序执行完毕，仍需人工复核。
 
 ## 原生检查清单
 
