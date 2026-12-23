@@ -1,13 +1,14 @@
 """Future G3/G4 gate. Requires actual product lockfiles and an immutable component release commit."""
 import argparse,json,pathlib,tomllib,re
 def validate(lock, policy):
-    packages=lock.get('package',[])
-    rune_commit=policy['rune_commit']
-    component_commit=policy.get('rune_components_git_commit')
     if policy.get('rune_components_release_status') != 'released':
         raise ValueError('component is not formally released')
+    return validate_sources(lock, policy, policy.get('rune_components_git_commit'))
+def validate_sources(lock, policy, component_commit):
+    packages=lock.get('package',[])
+    rune_commit=policy['rune_commit']
     if not component_commit or not re.fullmatch(r'[0-9a-f]{40}',component_commit):
-        raise ValueError('component release commit is not frozen')
+        raise ValueError('component commit is not frozen')
     def one(name, version=None, commit=None, url=None):
         found=[p for p in packages if p['name']==name]
         if len(found)!=1: raise ValueError(f'{name}: expected exactly one package, got {len(found)}')

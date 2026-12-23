@@ -1,0 +1,17 @@
+[workspace]
+resolver = "3"
+[package]
+name = "siftivra-rune-g33-candidate"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+rust-version = "1.99.1"
+publish = false
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune.git", rev = "080b6271e3f0d3e15b2d7c0a718265217a6a8084", default-features = false, features = ["a11y-tree", "text-edit", "test-hooks", "headless", "png", "cpu-boot", "embedded-fonts"] }
+rune-kit-core = { git = "https://github.com/anomalyco/rune.git", rev = "080b6271e3f0d3e15b2d7c0a718265217a6a8084", default-features = false }
+rune-components = { git = "https://github.com/bruceblink/rune-components.git", rev = "d6cbe264d1fae5b2d55b3f8d2134270f02bbd930", version = "=0.1.0" }
+rune-component-contracts = { git = "https://github.com/bruceblink/rune-components.git", rev = "d6cbe264d1fae5b2d55b3f8d2134270f02bbd930", version = "=0.1.0" }
+
+[lib]
+path = "../siftivra/src/lib.rs"

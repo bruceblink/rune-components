@@ -5,7 +5,9 @@ mod design_system;
 #[path = "../../../../source/siftivra/apps/desktop/src/ui_kit/mod.rs"]
 mod ui_kit;
 use design_system::ThemeTokens;
-use rune::{Cx, El, Env, Ime, Runtime, TextEdit, col};
+use rune::{Cx, El, TextEdit, col};
+#[cfg(test)]
+use rune::{Env, Ime, Runtime};
 use rune_component_contracts::{ButtonState, EditMode, InputState, ProgressState};
 use rune_kit_core::{ButtonMetrics, Kit, PaletteSeed};
 fn kit(t: ThemeTokens) -> Kit {
@@ -148,5 +150,42 @@ fn actual_product_adapter_and_theme_comparison() {
                 b.1.is_busy()
             );
         }
+    }
+}
+
+// Quantization is explicit. Non-opaque source roles cannot satisfy the opaque
+// semantic theme contract without a product-approved compositing policy.
+#[test]
+fn actual_theme_contract_audit() {
+    for dark in [false, true] {
+        let t = ThemeTokens::for_appearance(dark);
+        let roles = [
+            ("canvas", t.canvas),
+            ("surface", t.surface),
+            ("text", t.text),
+            ("muted", t.text_secondary),
+            ("separator", t.separator),
+            ("focus", t.focus),
+            ("accent", t.accent),
+            ("on-accent", t.accent_text),
+            ("success", t.success),
+            ("warning", t.warning),
+            ("danger", t.danger),
+            ("offline", t.offline),
+        ];
+        let nonopaque: Vec<_> = roles
+            .iter()
+            .filter(|(_, c)| (c.a - 1.).abs() > 0.001)
+            .map(|(name, c)| (*name, c.a))
+            .collect();
+        println!("Siftivra dark={dark} nonopaque roles={nonopaque:?}");
+        // Source evidence: the decorative separator is translucent. It must
+        // not be silently promoted to an opaque control outline.
+        assert!(nonopaque.iter().any(|(name, _)| *name == "separator"));
+        assert!(
+            nonopaque
+                .iter()
+                .all(|(_, alpha)| *alpha >= 0. && *alpha < 1.)
+        );
     }
 }

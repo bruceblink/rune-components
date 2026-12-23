@@ -9,3 +9,5 @@
 - Fix Windows UTF-8 visual verifier input/output and require exact 32-case matrix; add non-UTF8 regression test.
 - G3.2: introduce additive semantic theme preferences for density, spacing, system text scale, increased contrast, reduced motion and touch targets; delegate to Rune Kit and Rune Cx.
 - Expand Gallery with localized interactive controls and 32 opt-in CPU profile stories; preserve reference defaults and the previous 32-story matrix.
+- G3.3: pin paired isolated Git candidate workspaces to the same merged G3.2 revision; check both manifests, locks and transitive Git origins in CI without treating the candidate as a release.
+- Refresh the real Siftivra source probe; record product theme outline gaps and guard against stale RoamSend verification in the consumer projection. No production product changes.
