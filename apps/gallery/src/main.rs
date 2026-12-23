@@ -35,6 +35,7 @@ struct Fixture {
     perf: Option<NativeWorkload>,
     preferences: ThemePreferences,
     components_story: bool,
+    notice_story: bool,
 }
 impl Fixture {
     fn new(
@@ -62,6 +63,7 @@ impl Fixture {
             perf: None,
             preferences: ThemePreferences::default(),
             components_story: false,
+            notice_story: false,
         }
     }
 }
@@ -483,6 +485,7 @@ fn init() -> Fixture {
         }
     }
     s.components_story = std::env::var("GALLERY_STORY").as_deref() == Ok("components");
+    s.notice_story = std::env::var("GALLERY_STORY").as_deref() == Ok("notice");
     s.preferences = ThemePreferences {
         density: match std::env::var("GALLERY_DENSITY").as_deref() {
             Ok("compact") => Density::Compact,
@@ -504,9 +507,93 @@ fn local(locale: Locale, values: [&'static str; 4]) -> &'static str {
         Locale::Ja => 3,
     }]
 }
+fn notice_gallery(s: &Fixture, k: &rune_kit_core::Kit) -> El {
+    use rune_components::{
+        NoticeAnnouncement as A, NoticeState, NoticeTone as T, notice_with_locale,
+    };
+    let l = |values| local(s.locale, values);
+    let entries = [
+        (
+            "notice-info",
+            T::Info,
+            A::Static,
+            l([
+                "Information: local cache is available",
+                "提示：本地缓存可用",
+                "提示：本機快取可用",
+                "情報：ローカルキャッシュを利用できます",
+            ]),
+        ),
+        (
+            "notice-success",
+            T::Success,
+            A::Polite,
+            l([
+                "Success: settings saved",
+                "成功：设置已保存",
+                "成功：設定已儲存",
+                "成功：設定を保存しました",
+            ]),
+        ),
+        (
+            "notice-warning",
+            T::Warning,
+            A::Polite,
+            l([
+                "Warning: waiting for connection",
+                "警告：等待连接",
+                "警告：等待連線",
+                "警告：接続を待っています",
+            ]),
+        ),
+        (
+            "notice-error",
+            T::Error,
+            A::Assertive,
+            l([
+                "Error: invalid transfer ticket",
+                "错误：传输票据无效",
+                "錯誤：傳輸票據無效",
+                "エラー：転送チケットが無効です",
+            ]),
+        ),
+        (
+            "notice-offline",
+            T::Offline,
+            A::Static,
+            l([
+                "Offline: local data remains available",
+                "离线：本地数据仍可用",
+                "離線：本機資料仍可用",
+                "オフライン：ローカルデータは引き続き利用できます",
+            ]),
+        ),
+    ];
+    col()
+        .w_full()
+        .gap(s.preferences.density.spacing().normal)
+        .children(entries.map(|(key, tone, announcement, message)| {
+            notice_with_locale(
+                key,
+                message,
+                NoticeState::new(tone, announcement),
+                s.locale,
+                k,
+            )
+            .expect("nonblank gallery notice")
+        }))
+}
 fn gallery_view(s: &Fixture, cx: &mut Cx<Fixture>) -> El {
     let k = rune_components::view_theme_kit(theme_spec(s).into(), s.preferences, cx)
         .expect("validated reference product theme");
+    if s.notice_story {
+        return col()
+            .w_full()
+            .padding(16.)
+            .fill(k.c.page)
+            .child(notice_gallery(s, &k))
+            .lang(s.locale.tag());
+    }
     if s.perf.is_some() || s.components_story {
         return col()
             .gap(16.)
@@ -769,6 +856,7 @@ fn gallery_view(s: &Fixture, cx: &mut Cx<Fixture>) -> El {
                 };
             },
         ))
+        .child(notice_gallery(s, &k))
 }
 fn benchmark() {
     use std::time::Instant;
@@ -1314,5 +1402,127 @@ fn coarse_touch_floor_is_applied_to_actual_controls() {
             .unwrap()
             .rect;
         assert!(rect[2] >= 44. && rect[3] >= 44., "{key}: {rect:?}");
+    }
+}
+
+#[test]
+fn notice_accessibility_and_live_policy() {
+    use rune::rune_a11y::Live;
+    use rune_components::{
+        NoticeAnnouncement as A, NoticeState, NoticeTone as T, notice_with_locale,
+    };
+
+    fn view(s: &Fixture, _: &mut Cx<Fixture>) -> El {
+        let k = rune_components::kit(theme_spec(s));
+        notice_with_locale(
+            "notice",
+            if s.busy {
+                "Error: connection failed"
+            } else {
+                "Offline: local data remains available"
+            },
+            NoticeState::new(
+                if s.busy { T::Error } else { T::Offline },
+                if s.enabled { A::Polite } else { A::Assertive },
+            ),
+            s.locale,
+            &k,
+        )
+        .unwrap()
+    }
+    for dark in [false, true] {
+        let s = Fixture::new(
+            Consumer::RoamSend,
+            Variant::Wrapped,
+            dark,
+            EditMode::Editable,
+            ProgressState::Unknown,
+        );
+        let mut rt = Runtime::new(s, view, (320., 180.), Env::new(dark, 1.));
+        rt.frame(0.);
+        let tree = rt.accessibility_tree();
+        let (id, n) = tree
+            .nodes
+            .iter()
+            .find(|(_, n)| {
+                n.role() == Role::Status && n.label().is_some_and(|l| !l.trim().is_empty())
+            })
+            .unwrap();
+        assert_eq!(n.live(), Some(Live::Polite));
+        assert_eq!(n.label(), Some("Offline: local data remains available"));
+        let id = *id;
+        rt.update(|s, _| {
+            s.busy = true;
+            s.enabled = false;
+        });
+        rt.frame(0.016);
+        let tree = rt.accessibility_tree();
+        let (next, n) = tree
+            .nodes
+            .iter()
+            .find(|(_, n)| n.role() == Role::Alert)
+            .unwrap();
+        assert_eq!(*next, id);
+        assert_eq!(n.live(), Some(Live::Assertive));
+        assert_eq!(n.label(), Some("Error: connection failed"));
+    }
+}
+
+#[test]
+fn notice_gallery_has_static_and_live_roles_and_wraps() {
+    use rune::rune_a11y::Live;
+    for locale in Locale::ALL {
+        for dark in [false, true] {
+            let mut s = Fixture::new(
+                Consumer::Siftivra,
+                Variant::Wrapped,
+                dark,
+                EditMode::Editable,
+                ProgressState::Unknown,
+            );
+            s.locale = locale;
+            s.notice_story = true;
+            s.preferences.larger_text = true;
+            s.preferences.increased_contrast = true;
+            let mut rt = Runtime::new(s, gallery_view, (320., 650.), Env::new(dark, 1.));
+            rt.frame(0.);
+            let tree = rt.accessibility_tree();
+            for (role, live, count) in [
+                (Role::Note, Live::Off, 2),
+                (Role::Status, Live::Polite, 2),
+                (Role::Alert, Live::Assertive, 1),
+            ] {
+                let nodes: Vec<_> = tree
+                    .nodes
+                    .iter()
+                    .filter(|(_, n)| {
+                        n.role() == role && n.label().is_some_and(|l| !l.trim().is_empty())
+                    })
+                    .collect();
+                assert_eq!(nodes.len(), count, "{locale:?}/{dark}/{role:?}");
+                for (_, n) in nodes {
+                    assert_eq!(n.live().unwrap_or(Live::Off), live);
+                    assert!(n.label().is_some_and(|label| !label.trim().is_empty()));
+                }
+            }
+            let elements = rt.elements();
+            for key in [
+                "notice-info",
+                "notice-success",
+                "notice-warning",
+                "notice-error",
+                "notice-offline",
+            ] {
+                let r = elements
+                    .iter()
+                    .find(|e| e.key.as_deref() == Some(key))
+                    .unwrap()
+                    .rect;
+                assert!(
+                    r[0] >= 0. && r[0] + r[2] <= 320.1 && r[3] > 0. && r[1] + r[3] <= 650.1,
+                    "{key}: {r:?}"
+                );
+            }
+        }
     }
 }

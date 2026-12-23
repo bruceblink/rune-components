@@ -66,6 +66,7 @@ jobs:
           python scripts/run_localized_visual.py "$binary"
           python scripts/check_localized_visual.py 2>&1 | tee evidence/visual-verification.log
           python scripts/run_theme_visual.py "$binary" 2>&1 | tee evidence/theme-visual-verification.log
+          python scripts/run_notice_visual.py "$binary" 2>&1 | tee evidence/notice-visual-verification.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

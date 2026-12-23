@@ -1,7 +1,7 @@
 # Rune Components
 A Rust component library built on Rune and Rune Kit Core, with explicit state contracts, semantic themes, and a runnable Gallery. Initial real consumers: Siftivra and RoamSend.
 
-**Development status:** 0.1.0, unreleased. Three initial components: Button, TextInput, Progress. Native/device acceptance ongoing; not production-ready.
+**Development status:** 0.1.0, unreleased. Components: Button, TextInput, Progress, Notice. Native/device acceptance ongoing; not production-ready.
 
 ## Build and run
 Rust 1.99.1 (rust-toolchain.toml). Cargo fetches Rune at the exact Git revision in Cargo.toml and Cargo.lock. No sibling Rune checkout is required.
@@ -36,3 +36,6 @@ The interactive Gallery supports density, text size, increased contrast, reduced
 ```sh
 python scripts/run_theme_visual.py target/debug/rune-components-gallery
 ```
+
+## Persistent feedback (G4.1)
+Use `notice` or `notice_with_locale` with a host-provided nonblank message and explicit `NoticeState`. Visual tone does not choose an announcement policy. See [G4.1 design](docs/g41-status-notice.md). Run the opt-in CPU matrix with `python scripts/run_notice_visual.py target/debug/rune-components-gallery`.
