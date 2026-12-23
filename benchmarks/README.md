@@ -1,0 +1,2 @@
+# Benchmarks
+See docs/native-platform.md. The Gallery's --bench is a CPU Runtime microbenchmark, not GPU/presentation latency. For actual window workload use native-perf and scripts/native_device.py, with 10/60 Hz, 12 seconds per run, 2 seconds warm-up, at least 3 runs. Record host, actual physical vs virtual device, refresh rate, binary/lock SHA, frame logs and external profiler results. Do not promote unmeasured performance thresholds.

@@ -1,0 +1,6 @@
+/target/
+/evidence/
+/docs/history/
+__pycache__/
+*.pyc
+/integration/*/target/

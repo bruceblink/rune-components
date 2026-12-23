@@ -1,0 +1,11 @@
+[package]
+name = "rune-components"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+rust-version = "1.99.1"
+publish = false
+[dependencies]
+rune.workspace = true
+rune-kit-core.workspace = true
+rune-component-contracts.workspace = true

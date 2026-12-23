@@ -1,0 +1,16 @@
+[package]
+name = "rune-components-gallery"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+rust-version = "1.99.1"
+publish = false
+[dependencies]
+rune = { workspace = true, features = ["test-hooks"] }
+rune-kit-core.workspace = true
+rune-components.workspace = true
+rune-component-contracts.workspace = true
+
+[features]
+visual = ["rune/headless", "rune/png", "rune/cpu-boot", "rune/embedded-fonts", "rune/tooling"]
+native-perf = ["rune/frame-profile"]

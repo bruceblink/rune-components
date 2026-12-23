@@ -1,0 +1,60 @@
+name: Native window smoke (experimental)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Linux virtual compositor and Mesa
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxkbcommon-dev libwayland-dev libvulkan1 mesa-vulkan-drivers weston fonts-noto-cjk
+          mkdir -p "$RUNNER_TEMP/rune-wayland"
+          chmod 700 "$RUNNER_TEMP/rune-wayland"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/rune-wayland"
+          weston --backend=headless-backend.so --socket=rune-ci --idle-time=0 >"$RUNNER_TEMP/weston.log" 2>&1 &
+          for i in {1..30}; do
+            if [[ -S "$XDG_RUNTIME_DIR/rune-ci" ]]; then break; fi
+            sleep 1
+          done
+          test -S "$XDG_RUNTIME_DIR/rune-ci"
+          echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          echo "WAYLAND_DISPLAY=rune-ci" >> "$GITHUB_ENV"
+      - run: rustup toolchain install 1.99.1 --profile minimal
+      - run: cargo build --locked -p rune-components-gallery --features visual,native-perf
+      - name: Attempt a timed native window workload
+        run: |
+          binary=target/debug/rune-components-gallery
+          if [[ "$RUNNER_OS" == Windows ]]; then binary="$binary.exe"; fi
+          python scripts/native_device.py --binary "$binary" --out evidence/native-10hz --mode perf --rate 10 --runs 3
+      - name: Attempt 60 Hz native workload
+        run: |
+          binary=target/debug/rune-components-gallery
+          if [[ "$RUNNER_OS" == Windows ]]; then binary="$binary.exe"; fi
+          python scripts/native_device.py --binary "$binary" --out evidence/native-60hz --mode perf --rate 60 --runs 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-smoke-${{ matrix.os }}
+          path: |
+            evidence/
+            ${{ runner.temp }}/weston.log
+          if-no-files-found: warn

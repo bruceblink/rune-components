@@ -1,0 +1,14 @@
+[workspace]
+resolver = "3"
+[package]
+name = "siftivra-rune-g21-probe"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+rust-version = "1.99.1"
+publish = false
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune.git", rev = "080b6271e3f0d3e15b2d7c0a718265217a6a8084", default-features = false, features = ["a11y-tree", "text-edit", "test-hooks", "headless", "png", "cpu-boot", "embedded-fonts"] }
+rune-kit-core = { git = "https://github.com/anomalyco/rune.git", rev = "080b6271e3f0d3e15b2d7c0a718265217a6a8084", default-features = false }
+rune-components = { path = "../../crates/components", version = "=0.1.0" }
+rune-component-contracts = { path = "../../crates/contracts", version = "=0.1.0" }

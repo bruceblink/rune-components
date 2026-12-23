@@ -1,0 +1,11 @@
+Rune Components — Copyright 2026 Bruceblink contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+
+The Rune Components project is licensed under the GNU General Public License,
+version 3 or (at your option) any later version. See LICENSE.
+
+Rune and Rune Kit Core are external MIT-licensed dependencies, not bundled or
+relicensed by this project. Their pinned upstream license is reproduced in
+licenses/Rune-MIT.txt. Product integration probes reference source in separate
+checkouts; no Siftivra or RoamSend implementation source is vendored here.
+The license of each external project and asset remains its own.

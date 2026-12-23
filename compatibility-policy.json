@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "status": "development",
+  "rune_git_url": "https://github.com/anomalyco/rune.git",
+  "rune_commit": "080b6271e3f0d3e15b2d7c0a718265217a6a8084",
+  "rune_version": "0.0.1",
+  "rune_components_git_url": "https://github.com/bruceblink/rune-components.git",
+  "rune_components_version": "0.1.0",
+  "rune_components_git_commit": null,
+  "rune_components_release_status": "unreleased",
+  "g22_validated_ancestor": "b33ae27c5a7f5583473159b84279a937058a41ab",
+  "tested_rust_toolchain": "1.99.1",
+  "consumers": {
+    "Siftivra": {
+      "repository": "https://github.com/bruceblink/Siftivra",
+      "probe_source_commit": "c6a51ac8291112275ca7c419f1d37d2a770d5b97"
+    },
+    "RoamSend": {
+      "repository": "https://github.com/bruceblink/roamsend",
+      "main_reference_commit": "2a050cf6dfde11746c296f049b369288ab31b37d",
+      "probe_source_commit": "a073c577be17219466dcbe7ea9cb049457611735"
+    }
+  },
+  "production_integration": false,
+  "release_gate": "one exact Rune source, one exact released component revision and version, identical across both consumers"
+}

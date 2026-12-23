@@ -1,0 +1,2 @@
+# Contributing
+Start from main. Open a scoped PR with the reason, API/state contract changes, tests, Gallery stories, and platform evidence. Use pinned Rust and locked Cargo. Read AGENTS.md and docs/acceptance-standard.md. Never add product-specific logic to core crates. Include a changelog entry for user-visible changes. CI must pass required checks; native acceptance remains separately tracked until release. Use synthetic inputs only. By contributing, license contributions under GPL-3.0-or-later.
