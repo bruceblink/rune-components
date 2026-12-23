@@ -224,3 +224,59 @@ fn catalog_selection_and_typed_message_are_explicit() {
     let err: &dyn std::error::Error = &ProgressError::ZeroTotal;
     assert!(!err.to_string().is_empty());
 }
+
+#[test]
+fn constructors_preserve_existing_literal_contracts() {
+    use rune_component_contracts::{button, text_input};
+    for enabled in [false, true] {
+        for busy in [false, true] {
+            for toggled in [None, Some(false), Some(true)] {
+                assert_eq!(
+                    button::ButtonState::new(enabled)
+                        .with_busy(busy)
+                        .with_toggle(toggled),
+                    ButtonState {
+                        enabled,
+                        busy,
+                        toggled
+                    }
+                );
+            }
+        }
+    }
+    for mode in [EditMode::Editable, EditMode::ReadOnly, EditMode::Disabled] {
+        for invalid in [false, true] {
+            for required in [false, true] {
+                assert_eq!(
+                    text_input::InputState::new(mode).with_validation(invalid, required),
+                    InputState {
+                        mode,
+                        invalid,
+                        required
+                    }
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn measured_constructor_and_exact_completion_are_not_float_rounding() {
+    use rune_component_contracts::progress::ProgressState as ScopedProgress;
+    assert_eq!(
+        ScopedProgress::measured(0, 0),
+        Err(ProgressError::ZeroTotal)
+    );
+    assert_eq!(ScopedProgress::measured(2, 1), Err(ProgressError::Excess));
+    let near = ScopedProgress::measured(u64::MAX - 1, u64::MAX).unwrap();
+    assert_eq!(near.fraction(), Ok(Some(1.)));
+    assert!(!near.is_fully_measured());
+    assert!(!near.is_verified());
+    assert_eq!(near.message(), Ok(ProgressMessage::Percent(99)));
+    let full = ScopedProgress::measured(u64::MAX, u64::MAX).unwrap();
+    assert!(full.is_fully_measured());
+    assert!(!full.is_verified());
+    assert!(!ScopedProgress::Verified.is_fully_measured());
+    assert!(!ScopedProgress::Unknown.is_fully_measured());
+    assert!(!ScopedProgress::Measured { done: 0, total: 0 }.is_fully_measured());
+}

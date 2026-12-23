@@ -27,6 +27,8 @@ struct Fixture {
     edit: TextEdit,
     progress: ProgressState,
     intent: Intent,
+    button_size: rune_components::ControlSize,
+    input_width: rune_components::InputWidth,
     toggled: Option<bool>,
     locale: Locale,
     perf: Option<NativeWorkload>,
@@ -50,6 +52,8 @@ impl Fixture {
             presses: 0,
             edit: TextEdit::default(),
             intent: Intent::Secondary,
+            button_size: rune_components::ControlSize::Regular,
+            input_width: rune_components::InputWidth::KitDefault,
             toggled: None,
             locale: Locale::En,
             perf: None,
@@ -238,23 +242,37 @@ fn view(s: &Fixture, _: &mut Cx<Fixture>) -> El {
                 .key("progress"),
         ),
         Variant::Wrapped => (
-            rune_components::button_with_intent("action", action, s.intent, state, &k, activate),
-            rune_components::input_with_presentation(
+            rune_components::button_with_presentation(
+                "action",
+                action,
+                state,
+                rune_components::ButtonPresentation {
+                    intent: s.intent,
+                    size: s.button_size,
+                    help: None,
+                },
+                &k,
+                activate,
+            ),
+            rune_components::input_with_config(
                 "field",
                 field,
                 &s.edit,
                 input,
-                rune_components::InputPresentation {
-                    options: rune_components::InputOptions {
-                        placeholder: field,
-                        description: if roam { Some(description) } else { None },
+                rune_components::InputConfig {
+                    presentation: rune_components::InputPresentation {
+                        options: rune_components::InputOptions {
+                            placeholder: field,
+                            description: if roam { Some(description) } else { None },
+                        },
+                        direction: Some(if roam {
+                            rune::Direction::Ltr
+                        } else {
+                            rune::Direction::Auto
+                        }),
+                        language: Some(s.locale),
                     },
-                    direction: Some(if roam {
-                        rune::Direction::Ltr
-                    } else {
-                        rune::Direction::Auto
-                    }),
-                    language: Some(s.locale),
+                    width: s.input_width,
                 },
                 &k,
                 edit,
@@ -269,8 +287,15 @@ fn view(s: &Fixture, _: &mut Cx<Fixture>) -> El {
             .unwrap(),
         ),
     };
-    col()
-        .w(280.)
+    let group = col();
+    let group = if s.input_width == rune_components::InputWidth::Fill
+        && matches!(s.variant, Variant::Wrapped)
+    {
+        group.w_full()
+    } else {
+        group.w(280.)
+    };
+    group
         .gap(12.)
         .fill(color(spec.canvas))
         .child(b)
@@ -416,6 +441,18 @@ fn init() -> Fixture {
         Ok("destructive") => Intent::Destructive,
         _ => Intent::Secondary,
     };
+    s.button_size = match std::env::var("GALLERY_BUTTON_SIZE").as_deref() {
+        Ok("mini") => rune_components::ControlSize::Mini,
+        Ok("small") => rune_components::ControlSize::Small,
+        Ok("large") => rune_components::ControlSize::Large,
+        Ok("extra-large") => rune_components::ControlSize::ExtraLarge,
+        _ => rune_components::ControlSize::Regular,
+    };
+    s.input_width = if std::env::var("GALLERY_INPUT_WIDTH").as_deref() == Ok("fill") {
+        rune_components::InputWidth::Fill
+    } else {
+        rune_components::InputWidth::KitDefault
+    };
     s.toggled = match std::env::var("GALLERY_TOGGLED").as_deref() {
         Ok("1") => Some(true),
         Ok("0") => Some(false),
@@ -453,6 +490,9 @@ fn gallery_view(s: &Fixture, cx: &mut Cx<Fixture>) -> El {
     let control =
         |label: &str, action: fn(&mut Fixture)| Button::new(label).on_press(action).build(&k);
     col()
+        .h_full()
+        .w_full()
+        .scroll(rune::ScrollSpec::default())
         .gap(10.)
         .padding(12.)
         .fill(k.c.page)
@@ -503,6 +543,37 @@ fn gallery_view(s: &Fixture, cx: &mut Cx<Fixture>) -> El {
             s.presses = 0;
         }))
         .child(control("Toggle enabled", |s| s.enabled = !s.enabled))
+        .child(control("Cycle button intent (wrapped)", |s| {
+            s.intent = match s.intent {
+                Intent::Primary => Intent::Secondary,
+                Intent::Secondary => Intent::Destructive,
+                Intent::Destructive => Intent::Primary,
+            }
+        }))
+        .child(control("Cycle button size (wrapped)", |s| {
+            use rune_components::ControlSize::*;
+            s.button_size = match s.button_size {
+                Mini => Small,
+                Small => Regular,
+                Regular => Large,
+                Large => ExtraLarge,
+                _ => Mini,
+            }
+        }))
+        .child(control("Cycle toggle state (wrapped)", |s| {
+            s.toggled = match s.toggled {
+                None => Some(false),
+                Some(false) => Some(true),
+                Some(true) => None,
+            }
+        }))
+        .child(control("Toggle input width (wrapped)", |s| {
+            use rune_components::InputWidth::*;
+            s.input_width = match s.input_width {
+                KitDefault => Fill,
+                Fill => KitDefault,
+            }
+        }))
         .child(view(s, cx))
 }
 fn benchmark() {
@@ -671,12 +742,15 @@ fn stable_public_api_intents_toggle_and_input_description() {
                         .clone();
                     assert_eq!(b.is_disabled(), !enabled || busy);
                     assert_eq!(b.is_busy(), busy);
-                    if toggled.is_some() {
-                        assert!(
-                            b.toggled().is_some(),
-                            "{intent:?} {toggled:?} {enabled} {busy}"
-                        );
-                    }
+                    assert_eq!(
+                        b.toggled(),
+                        toggled.map(|on| if on {
+                            rune::rune_a11y::Toggled::True
+                        } else {
+                            rune::rune_a11y::Toggled::False
+                        }),
+                        "{intent:?} {toggled:?} {enabled} {busy}"
+                    );
                     let i = t
                         .nodes
                         .iter()
@@ -816,4 +890,120 @@ fn synthetic_ime_cancel_reconversion_and_paste_modes() {
         }
         println!("synthetic_ime_paste={mode:?} pass");
     }
+}
+
+#[test]
+fn scoped_api_layout_and_state_remain_compatible() {
+    use rune_components::button::{ButtonPresentation, ControlSize, button_with_presentation};
+    use rune_components::text_input::{InputConfig, InputWidth, input_with_config};
+    fn custom_view(s: &Fixture, _: &mut Cx<Fixture>) -> El {
+        let kit = rune_components::theme::kit(sift_theme(s.dark));
+        col().child(
+            col()
+                .key("layout")
+                .w(350.)
+                .gap(8.)
+                .child(button_with_presentation(
+                    "action",
+                    "Refresh",
+                    ButtonState::new(s.enabled)
+                        .with_busy(s.busy)
+                        .with_toggle(s.toggled),
+                    ButtonPresentation {
+                        size: s.button_size,
+                        help: Some("Refresh feed"),
+                        ..Default::default()
+                    },
+                    &kit,
+                    activate,
+                ))
+                .child(input_with_config(
+                    "field",
+                    "Search",
+                    &s.edit,
+                    InputState::new(s.mode).with_validation(true, true),
+                    InputConfig {
+                        width: s.input_width,
+                        ..Default::default()
+                    },
+                    &kit,
+                    edit,
+                ))
+                .child(
+                    rune_components::progress::progress("progress", "Progress", s.progress, &kit)
+                        .unwrap(),
+                ),
+        )
+    }
+    let mut s = Fixture::new(
+        Consumer::Siftivra,
+        Variant::Wrapped,
+        false,
+        EditMode::Editable,
+        ProgressState::measured(1, 2).unwrap(),
+    );
+    s.button_size = ControlSize::Mini;
+    let mut rt = Runtime::new(s, custom_view, (390., 240.), Env::new(false, 1.));
+    rt.frame(0.);
+    let rect = |rt: &Runtime<Fixture>, key: &str| {
+        rt.elements()
+            .into_iter()
+            .find(|e| e.key.as_deref() == Some(key))
+            .expect(key)
+            .rect
+    };
+    let mini = rect(&rt, "action")[3];
+    let width = rect(&rt, "field")[2];
+    rt.update(|s, _| {
+        s.button_size = ControlSize::Regular;
+        s.input_width = InputWidth::Fill;
+        s.toggled = Some(true);
+    });
+    for _ in 0..90 {
+        rt.frame(1.0 / 60.0);
+    }
+    assert!(rect(&rt, "action")[3] > mini);
+    assert!(rect(&rt, "field")[2] > width);
+    assert!(
+        (rect(&rt, "field")[2] - rect(&rt, "layout")[2]).abs() < 1.,
+        "field {:?}, layout {:?}",
+        rect(&rt, "field"),
+        rect(&rt, "layout")
+    );
+    let tree = rt.accessibility_tree();
+    let b = &tree
+        .nodes
+        .iter()
+        .find(|(_, n)| n.role() == Role::Button)
+        .unwrap()
+        .1;
+    assert_eq!(b.toggled(), Some(rune::rune_a11y::Toggled::True));
+    let i = &tree
+        .nodes
+        .iter()
+        .find(|(_, n)| n.role() == Role::TextInput)
+        .unwrap()
+        .1;
+    assert!(i.is_required());
+    rt.update(|_, tx| tx.focus("field", true));
+    rt.frame(0.032);
+    rt.ime(Ime::Commit("测试".into()));
+    rt.frame(0.048);
+    rt.update(|s, _| {
+        s.mode = EditMode::ReadOnly;
+        s.input_width = InputWidth::KitDefault;
+    });
+    rt.frame(0.064);
+    rt.ime(Ime::Commit("拒绝".into()));
+    rt.frame(0.080);
+    assert_eq!(rt.state.edit.text, "测试");
+    let (x, y) = rt.find("action").unwrap();
+    rt.pointer_down(x, y);
+    rt.pointer_up(x, y);
+    rt.frame(0.096);
+    assert_eq!(rt.state.presses, 1);
+    rt.pointer_down(x, y);
+    rt.pointer_up(x, y);
+    rt.frame(0.112);
+    assert_eq!(rt.state.presses, 1);
 }
