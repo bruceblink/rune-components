@@ -34,6 +34,7 @@ pub(super) struct Fixture {
     pub(super) preferences: ThemePreferences,
     pub(super) components_story: bool,
     pub(super) notice_story: bool,
+    pub(super) badge_story: bool,
 }
 impl Fixture {
     pub(super) fn new(
@@ -62,6 +63,7 @@ impl Fixture {
             preferences: ThemePreferences::default(),
             components_story: false,
             notice_story: false,
+            badge_story: false,
         }
     }
 }

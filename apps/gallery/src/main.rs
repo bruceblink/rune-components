@@ -6,6 +6,7 @@ mod native_window;
 mod notice;
 mod runtime;
 mod scenarios;
+mod status_badge;
 mod theme;
 
 #[cfg(test)]
@@ -14,6 +15,8 @@ mod tests_core;
 mod tests_notice;
 #[cfg(test)]
 mod tests_progress;
+#[cfg(test)]
+mod tests_status_badge;
 
 fn main() {
     match std::env::args().nth(1).as_deref() {
