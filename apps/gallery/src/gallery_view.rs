@@ -5,11 +5,20 @@ use rune_kit_core::Button;
 use crate::component_view::component_view;
 use crate::model::{Consumer, Fixture, Variant, local};
 use crate::notice::notice_gallery;
+use crate::status_badge::badge_gallery;
 use crate::theme::theme_spec;
 
 pub(super) fn gallery_view(s: &Fixture, cx: &mut Cx<Fixture>) -> El {
     let k = rune_components::view_theme_kit(theme_spec(s).into(), s.preferences, cx)
         .expect("validated reference product theme");
+    if s.badge_story {
+        return col()
+            .w_full()
+            .padding(16.)
+            .fill(k.c.page)
+            .child(badge_gallery(s, &k))
+            .lang(s.locale.tag());
+    }
     if s.notice_story {
         return notice_story_view(s, &k);
     }

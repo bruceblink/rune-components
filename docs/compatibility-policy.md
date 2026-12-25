@@ -24,3 +24,7 @@ GitHub 提交与本地 Git Bundle 可能有不同提交哈希，但文件树可�
 反向测试必须继续覆盖混用 Rune revision、错误 Git 仓库、重复依赖、组件版本不匹配、未发布状态和未固定的组件提交。对应测试用例见 `scripts/test_consumer_locks.py` 和 `scripts/test_candidate_locks.py`。
 
 设计和阶段顺序见 [设计与开发计划](01-design-development-plan.md)。发布冻结和回滚要求见 [发布策略](release-policy.md)。
+
+## 2026-12-26 三消费对象约束
+
+PAP 已纳入真实需求范围，但尚处 DU0 候选。现有双锁检查和兼容策略 JSON 继续保持为原有开发证据，不得据此宣称三方生产接入或发布合格。三产品生产发布前必须扩展自动化锁检查与负例，实际核验三方 canonical Rune 源/revision、同一已发布组件版本与 immutable revision；同时独立验证各自固定 Rust、CI 和原生平台。共同候选 A/B 的实测与迁移顺序见 [G4.3](g43-triad-status-badge.md)。不提前改任何产品 pin。

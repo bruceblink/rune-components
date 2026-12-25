@@ -68,3 +68,7 @@ Gallery 已从原先 1525 行的单文件拆分为独立职责模块。`main.rs`
 Gallery CPU 视觉复验覆盖本地化 `32` 场景、主题 `32` 场景、Notice `16` 场景和交互 `4` 场景。与拆分前基线相比，`84/84` 张 PNG 字节完全相同，`84/84` 棵 JSON 树结构完全相同。默认 CLI 组合测试通过；`--bench` 输出的 `2250` 条样本在序号、组别和顺序上与基线一致，耗时不作比较。
 
 macOS `27.2.1` ARM64 真窗检查使用带 Metal 和 Accessibility 支持的 Gallery，二进制 SHA-256 为 `620f2545654aa1a2e27ce6bde84f3f994bf0735923cc1fa0ac8362dfa0648ac1`。中文默认场景下，原生标题栏保持独立；AX 操作成功切换密度、切换 Siftivra 与 RoamSend 场景、切换 Kit 与 Wrapped 实现，并读到传输票据字段的辅助说明。该检查只覆盖这次窗口和操作，不代表 IME、VoiceOver、其他平台或设备性能验收，也不代表 G5 产品接入完成。
+
+## 2026-12-26 G4.3 三消费对象增量
+
+所有者明确将 PAP Rune 桌面与 Siftivra、RoamSend 纳入同一组件需求来源。现有 G3/G4 历史验收仍有效，不代表三个产品已接入。当前仅提取静态 StatusBadge 的已识别共同语义并保持已有 Rune/组件版本，不改变产品研发顺序。见 [G4.3 三消费者源码、组件决策和共同版本验收](g43-triad-status-badge.md)。G5 发布需三产品同一已发布组件版本、同一 immutable Rune/source、各自实际编译/测试/原生验收及扩展生产锁门禁，未完成则保持 unreleased。

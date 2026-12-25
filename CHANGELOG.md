@@ -15,3 +15,4 @@
 - 文档：统一组件责任、来源快照、验收证据和 G4.2–G5 开发顺序，并补充原生平台复核步骤。
 - Add opt-in `GALLERY_INPUT_SAMPLE=1` for synthetic TextInput mode checks in the Gallery. Existing localized reference visuals clear this option.
 - Expand the Gallery progress-state control to expose a zero measurement and test state-derived value text, numeric values, accessibility actions and locale changes across the complete lifecycle.
+- G4.3: add static, localized, non-interactive StatusBadge over Rune Kit Core Badge and independent three-consumer synthetic Gallery story; production compatibility remains pending.
